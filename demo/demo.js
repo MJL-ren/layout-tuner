@@ -61,7 +61,7 @@ function helpText(){
     [tr('Spacing and order','간격과 순서'),tr('Drag the pink handles between buttons. Select Parent spacing to edit the group. Drag siblings in Layers or use Earlier and Later.','버튼 사이의 분홍색 손잡이를 끌어 보세요. 묶음 간격 조정으로 상위 묶음을 선택할 수 있어요. 순서는 앞으로·뒤로 또는 같은 묶음의 레이어를 끌어 바꾸세요.')],
     [tr('Select several items','여러 개 선택'),tr('Shift-click items to move them together. Select three or more to distribute them evenly. Hold Alt to bypass snapping.','Shift를 누르고 여러 항목을 선택하면 함께 이동해요. 세 개부터 간격을 균등하게 맞출 수 있어요. Alt를 누르면 자동 맞춤이 잠시 꺼져요.')],
     [tr('Undo','수정 취소'),tr('Esc cancels a drag. Ctrl+Z undoes an edit and Ctrl+Shift+Z redoes it. Right-click a number field to reset it.','Esc로 끌던 동작을 취소하세요. Ctrl+Z로 되돌리고 Ctrl+Shift+Z로 다시 실행해요. 숫자칸을 우클릭하면 그 값만 복원돼요.')],
-    [tr('Compare and save','비교와 저장'),tr('A and B hold separate variants. Original reveals the initial layout. Save JSON under Export to take both variants to another browser.','A와 B는 별도로 저장돼요. 원본을 누르면 첫 모습이 보여요. 다른 브라우저로 옮길 때는 내보내기에서 JSON으로 저장하세요.')],
+    [tr('Compare and save','비교와 저장'),tr('Select A or B, then save. The project file keeps both variants and your selection. The local server writes to ui-layouts. Offline, choose a file there or move the download there. Export lets you reload a layout or restore a browser draft.','A와 B 중 적용할 쪽을 고른 뒤 저장하세요. 두 시안과 선택한 쪽을 함께 기록해요. 로컬 서버에서는 ui-layouts에 저장돼요. 단독 파일이라면 이 폴더에 직접 저장하거나 내려받은 파일을 옮기세요. 내보내기에서 저장한 배치나 남아 있는 초안을 불러올 수 있어요.')],
     [tr('Preview','미리보기'),tr('Try the controls without editing. Use the four-corner icon next to the zoom level to fit the screen.','선택선을 끄고 실제 버튼을 눌러 보세요. 배율 옆 네 모서리를 누르면 화면 크기에 맞게 보여요.')]
   ];
   $('#guide dl').replaceChildren(...tips.flatMap(([term,desc])=>[Object.assign(document.createElement('dt'),{textContent:term}),Object.assign(document.createElement('dd'),{textContent:desc})]));
@@ -206,7 +206,7 @@ function openScene(next){
   const refresh=game?hud():planner(),copy=bindDemoCopy(screen);
   fit();
   editor=LayoutTuner.mount(screen,{
-    id:game?'fox-forest':'daybook',toolbar:$('#toolbar'),inspector:$('#inspector'),layers,
+    id:game?'fox-forest':'daybook',project:'auto',toolbar:$('#toolbar'),inspector:$('#inspector'),layers,
     onCloseLayers:()=>showLayers(false),
     selected:game?'actions':'addTask',expandDepth:2,locale,
     onLocaleChange(language){

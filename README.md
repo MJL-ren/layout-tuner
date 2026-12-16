@@ -20,7 +20,25 @@ Download [index.html](index.html) and open the file locally. On GitHub, use **Do
 
 Choose **EN** or **한국어** in the toolbar at any time. The first visit uses Korean for a Korean browser and English otherwise. The demo remembers the choice when browser storage is available. The examples translate their own sample content. Text you entered stays as you wrote it.
 
-## Save and share
+## Save a layout for the next person or AI
+
+To try one-click project saving, extract the whole repository. With Node.js installed, run [start-demo.cmd](start-demo.cmd) on Windows or run this command from the repository root.
+
+```sh
+node skills/layout-tuner/scripts/serve.mjs --pages fox-forest,daybook
+```
+
+Open [the local editor](http://127.0.0.1:4173/) while the server is running. Pick A or B and choose **Save to project**. The server creates `fox-forest.json` for the HUD and `daybook.json` for the planner inside [ui-layouts](ui-layouts/). Your next browser session at the same address opens the saved design. Stop the server with Ctrl+C.
+
+| Where you edit | Where the design goes |
+| --- | --- |
+| App with a save system | Connect the page to its existing plan or local server using the [integration guide](docs/FEATURES.md#project-saving). |
+| Local preview with the bundled server | **Save to project** writes the screen’s JSON. The editor shows the destination and confirms the write. |
+| Standalone HTML or a project that cannot run a server | Choose **Save to file** and select the suggested filename inside `ui-layouts/`. If you see **Download JSON**, move the downloaded file there. A web page cannot choose a project folder for you. |
+
+Browser autosave keeps a draft. A saved project takes priority when reopening. If a different draft is available, choose **Export → Restore browser draft**. Both variants are saved together and `active` records which one to use. An orange dot marks unsaved changes. A save leaves app source untouched. Ask the next developer or AI to read the saved file and apply the active variant.
+
+## Share
 
 | Goal | What to share |
 | --- | --- |
@@ -29,7 +47,7 @@ Choose **EN** or **한국어** in the toolbar at any time. The first visit uses 
 | Hand changes to a developer | **Export → Copy changes** copies the active variant’s IDs and values. Apply them to the app’s styles or layout data. |
 | Add the editor to another page | Copy [layout-tuner.js](skills/layout-tuner/assets/layout-tuner.js) and [layout-tuner.css](skills/layout-tuner/assets/layout-tuner.css) together. |
 
-Variants A and B have independent edits. **Original** temporarily shows the underlying page. Browser drafts are local to the page and browser, so export JSON before moving the file or changing browsers. The JSON includes both variants. Preview actions such as adding a task are temporary. Editing does not write to your source files.
+Variants A and B have independent edits. **Original** temporarily shows the underlying page. Preview actions such as adding a task are temporary.
 
 ## Add it to your app
 
@@ -46,11 +64,14 @@ Layout Tuner works with HTML elements. Use the two files above on a development 
 <script>
   const tuner = LayoutTuner.mount(document.querySelector('#preview'), {
     id: 'my-app-toolbar',
+    project: 'auto',
     selected: 'actions',
     edit: true
   })
 </script>
 ```
+
+`project: 'auto'` uses the bundled endpoint on HTTP localhost or 127.0.0.1 when available. Opening the HTML directly uses file mode. For a specific setup, choose an [explicit save connection](docs/FEATURES.md#project-saving).
 
 **New screen.** Give repeated elements stable `data-lt` keys and readable `data-lt-name` labels. Keep icons and text in separate elements. Use flex or grid for groups that need spacing and visual reordering.
 
@@ -64,12 +85,14 @@ The editor can move or resize an image, SVG or canvas as a whole. Editing object
 
 Copy the entire [skills/layout-tuner](skills/layout-tuner) directory to `$HOME/.agents/skills/layout-tuner`. Then ask Codex to connect it to a screen.
 
-> Use $layout-tuner on the settings page. Let me resize buttons, reorder them and adjust the spacing. Keep the existing controls working in Preview.
+> Use $layout-tuner on the settings page. Let me resize buttons and adjust order and spacing. Keep Preview interactive and connect Save to the project.
+
+> Apply my saved settings layout to the app. Use the active variant and keep the other one for comparison.
 
 ## Development
 
 Edit [demo/](demo/) and [the shared assets](skills/layout-tuner/assets/), then run `node tools/build.mjs` to regenerate the portable file. Run `node tools/build.mjs --check` to check it against the sources.
 
-For browser tests, make Playwright and Chromium available to Node.js. Run `node tests/browser.mjs` and `node tests/languages.mjs`. Tested with Node.js 24 and Playwright 1.62.1.
+For browser tests, make Playwright and Chromium available to Node.js. Run `node tests/browser.mjs`, `node tests/languages.mjs` and `node tests/project.mjs`. Tested with Node.js 24 and Playwright 1.62.1.
 
 Interaction references include [Moveable](https://github.com/daybrush/moveable), [interact.js](https://interactjs.io/docs/resizable/), [VisBug](https://github.com/GoogleChromeLabs/ProjectVisBug) and [Design Mode](https://github.com/SandeepBaskaran/design-mode). The editor has no third-party runtime dependencies.

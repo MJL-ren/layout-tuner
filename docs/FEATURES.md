@@ -41,7 +41,8 @@ The [quick start](../README.md#add-it-to-your-app) uses movable floating panels.
 | `edit`, `onMode(editing)` | Set the initial mode and react to changes. Suspend conflicting application gestures while editing. |
 | `locale`, `tuner.locale`, `tuner.setLocale(code)` | Choose an initial language, read the active language, or switch at runtime. Supported codes are `en` and `ko`. |
 | `onLocaleChange(code)` | Runs at mount and on language changes. Use it to localize the host page when desired. Keep element IDs independent of translations. |
-| `initial`, `storage: false`, `onChange(snapshot)` | To use your app’s save system, pass its last snapshot as `initial` and save the new snapshot after each edit. Disabling storage also disables browser persistence for the language preference. |
+| `initial`, `storage: false`, `onChange(snapshot)` | Supply an initial layout or manage drafts after each edit. Disabling browser storage also disables persistence for the language preference and file handle. |
+| `project`, `tuner.ready`, `tuner.saveProject()` | Configure [project saving](#project-saving). Await `ready` for the first read. The save method returns a promise that resolves to true only after a confirmed write. Call it from a user gesture for file access. |
 | `onLayout(changes, side)` | Receive live changes and the active side during a drag. Use this to calculate values such as HUD coverage. Display results outside the edited subtree. |
 | `tuner.select(key)`, `tuner.edit(true)` | Choose an element or change mode from your own controls. |
 | `tuner.export()`, `tuner.load(snapshot)` | Exchange a complete A/B snapshot. Import checks the file format, version, page ID and property values. |
@@ -54,3 +55,17 @@ The [quick start](../README.md#add-it-to-your-app) uses movable floating panels.
 - Use a unique `data-lt` key for repeatable elements. The editor falls back to HTML IDs and structural paths. Similar items without stable IDs can be ambiguous if they reorder.
 - `data-lt-name` labels a layer. `data-lt-start` marks the initial selection on a keyed element. `data-lt-group` groups a composite control for selection. `data-lt-skip` excludes a subtree.
 - Language preferences are separate from the layout JSON. People sharing the same design can work in different languages.
+
+## Project saving
+
+**Existing app.** Pass `project: {path, load, save}`. Show the plan name in `path`. Return a snapshot from `load()`, or `null` for a new plan. Reject failed reads. In `save(snapshot)`, update only that plan’s layout and wait for the app to confirm the write. Reject or return false on failure. The [integration examples](../skills/layout-tuner/references/project-saving.md) include callbacks and a handler you can import into a local Node HTTP server.
+
+**Static project with Node.js.** Mount with `id: 'hud', project: 'local'`. From the project root, run `node skills/layout-tuner/scripts/serve.mjs --web web --pages hud,settings`. Point `--web` at the public web folder. Omit it to serve only a self-contained index.html. Open the printed address. The server writes only the listed screens under `ui-layouts/`. Set `--dir` for a different layout folder or `--port` for another port. The local server accepts layouts up to 1 MiB.
+
+**No server.** Use `project: 'file'` and select `ui-layouts/hud.json` on the first save. If asked, reconnect the file to read it before saving again. Use **Export → Save file as…** to switch destinations. File pickers and retained permissions depend on the browser. If unavailable, move the downloaded JSON into the project. Use **Export → Load JSON** to open it in another browser.
+
+**Portable demo.** `project: 'auto'` looks for the local route on HTTP localhost and 127.0.0.1. It uses file mode on disk and other hosts. Omitting `project` keeps the earlier browser-only draft and export controls.
+
+The project file takes precedence on initial load. If another window has saved a newer version, reload it before overwriting anything. **Export → Restore browser draft** recovers a different draft when available. Editing, switching variants or importing a file does not write a project file until you save.
+
+For handoff, match `page` and read `variants[active]`. Each key identifies an element. Unchanged properties inherit the original layout. For example, a width of `164px` sets the box size while `x: 12` adds 12 pixels to the original position. When applying changes to the app, count the offset once.

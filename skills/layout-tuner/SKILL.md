@@ -1,21 +1,24 @@
 ---
 name: layout-tuner
-description: Add visual layout editing to a new or existing HTML UI, HUD, app screen, or workbench when the user wants to fine-tune it themselves. Use for requests to make a page directly adjustable with the mouse and shared numeric controls. Skip one-off styling fixes.
+description: Add visual layout editing to a new or existing HTML UI, HUD, app screen, or workbench, or continue from a saved Layout Tuner design. Use when the user wants to fine-tune a screen with the mouse and numeric controls or apply their saved adjustments. Skip unrelated one-off styling fixes.
 ---
 
 # Layout Tuner
+
+For an existing design, first read the screen's last explicit save from `ui-layouts/<id>.json`, its project plan or a user-provided export. Use `variants[active]` unless the user chooses another variant. Match stable element keys. When asked to apply a design, keep the other variant intact and account for offsets already in the source or applied at runtime so each shift takes effect once. A request to apply saved values alone does not require installing the editor.
 
 Use [the editor](assets/layout-tuner.js) and [its stylesheet](assets/layout-tuner.css) together. Copy them beside each other in the project's local web assets, respecting the project's existing entry point. One selection inspector handles all elements. Keep domain controls that change actual application data.
 
 ## Connect the preview
 
-For plain HTML, load the script after the preview exists. Adjust the paths and page identity. Use a stable ID for each independently saved screen.
+For plain HTML, load the script after the preview exists. Adjust the paths, page ID and [save connection](references/project-saving.md) for the project.
 
 ```html
 <script src="./layout-tuner.js"></script>
 <script>
   const tuner = LayoutTuner.mount(document.querySelector('#preview'), {
     id: 'project-screen',
+    project: 'auto',
     edit: false
   });
 </script>
@@ -33,6 +36,12 @@ Show the user how to pick a button normally, Ctrl/Cmd-click its inner text or ic
 
 ## Keep the user's edits
 
-The default is browser storage by page ID. If the app owns saved plans, use `storage: false`, pass a compatible saved snapshot as `initial` and use `onChange(snapshot)` to update the current plan. Preserve previous formats and plan isolation. `export()` and `load(snapshot)` exchange a complete Layout Tuner file. `onLayout(changes, side)` is for live dependent measurements such as HUD coverage. Keep it read-only with respect to the edited subtree. Call `measure()` after changing the preview scale, and `refresh()` after layout changes the DOM observer cannot see.
+Treat browser edits as drafts. Connect the explicit save button using the [matching integration](references/project-saving.md).
 
-Test a small button by pointer and exact W/H, sibling gap and order, a nested label, undo and a saved reload. Verify normal clicks in preview mode and stable targets after the app redraws. Distinguish browser edits from changes committed to the app's source. Use exported changes to modify the source only within the user's request.
+- **Existing server** — Use the app's save path and format through `project: {path, load, save}` or mount the bundled handler on a local Node server. Keep plans isolated.
+- **No server yet** — Use the [bundled local server](scripts/serve.mjs) with `project: 'local'` when local serving is allowed. Provide a repeatable way to open the page.
+- **Server unavailable** — Use `project: 'file'`. Prepare the destination folder, show which file to choose and keep the download fallback. A download alone does not update the project.
+
+Give each screen a stable ID. Record where its saved layout lives near the integration so future work can find it. Keep `onChange` for drafts and `onLayout` for live measurements outside the preview. Use `measure()` after changing preview scale and `refresh()` for changes a DOM observer cannot see.
+
+Test a small button by pointer and exact W/H, sibling gap and order, a nested label, undo and normal preview clicks after a redraw. Verify the saved values and active variant using a test layout and a fresh browser context or a file import. Tell the user what was saved and whether you changed the consuming app.

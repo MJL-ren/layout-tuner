@@ -20,7 +20,25 @@
 
 상단의 **EN** 또는 **한국어** 버튼으로 언제든 언어를 바꿀 수 있습니다. 처음에는 한국어 브라우저에서 한국어로, 그 외에는 영어로 열립니다. 브라우저 저장이 가능하면 마지막 선택을 기억합니다. 예시의 기본 문구도 함께 바뀌며 직접 입력한 문구는 그대로 유지됩니다.
 
-## 저장하고 공유하기
+## 다음 작업을 위해 프로젝트에 저장하기
+
+한 번에 프로젝트에 저장하려면 저장소 전체를 내려받아 압축을 푸세요. Node.js가 설치된 Windows에서는 [start-demo.cmd](start-demo.cmd)를 더블클릭하세요. 다른 환경에서는 프로젝트 최상위 폴더에서 아래 명령을 실행하세요.
+
+```sh
+node skills/layout-tuner/scripts/serve.mjs --pages fox-forest,daybook
+```
+
+서버가 실행되는 동안 [로컬 편집기](http://127.0.0.1:4173/)를 열고 A/B 중 적용할 시안을 선택한 뒤 **프로젝트에 저장**을 누르세요. [ui-layouts 폴더](ui-layouts/)에 게임 HUD는 `fox-forest.json`, 기존 앱은 `daybook.json`으로 저장됩니다. 같은 주소를 다른 브라우저에서 열어도 저장한 디자인부터 보입니다. 서버는 Ctrl+C로 종료합니다.
+
+| 작업 환경 | 저장 방법 |
+| --- | --- |
+| 기존 서버나 시안 저장 기능이 있는 앱 | [연결 가이드](docs/FEATURES.ko.md#프로젝트에-저장하기)에 따라 기존 시안이나 로컬 서버에 연결합니다. |
+| 기본 제공 서버를 실행한 화면 | **프로젝트에 저장**을 누릅니다. 파일을 쓴 뒤 저장 위치와 시각이 표시됩니다. |
+| HTML 파일을 직접 열었거나 서버를 실행할 수 없는 환경 | **파일에 저장**을 눌러 `ui-layouts/` 폴더에 제안된 파일명으로 저장하세요. **JSON 내려받기**가 보이면 내려받은 파일을 직접 이 폴더로 옮겨 주세요. |
+
+브라우저는 초안을 자동으로 보관합니다. 다시 열면 프로젝트 저장본을 우선 보여주고, 별도로 남은 초안은 **내보내기 → 브라우저 초안 복원**으로 열 수 있습니다. 주황색 점은 아직 저장하지 않은 변경을 뜻합니다. 파일에는 두 시안이 함께 들어가고 저장할 때 선택한 쪽을 `active`에 기록합니다. 실제 앱 코드에 반영할 때는 담당 개발자나 AI에게 이 파일의 선택된 시안을 적용해 달라고 요청하세요.
+
+## 공유하기
 
 | 목적 | 전달할 파일이나 값 |
 | --- | --- |
@@ -29,7 +47,7 @@
 | 개발자에게 수정값 전달 | **내보내기 → 변경 내용 복사**로 현재 시안의 대상 ID와 값을 복사합니다. 앱의 스타일이나 배치 데이터에 반영할 때 사용합니다. |
 | 다른 페이지에 붙이기 | [layout-tuner.js](skills/layout-tuner/assets/layout-tuner.js)와 [layout-tuner.css](skills/layout-tuner/assets/layout-tuner.css)를 함께 복사합니다. |
 
-시안 A와 B는 독립적으로 편집합니다. **원본**을 누르면 편집 전 배치를 잠시 확인할 수 있습니다. 초안은 현재 브라우저와 페이지에 저장되므로 파일을 옮기거나 브라우저를 바꾸기 전에 두 시안이 담긴 JSON을 저장하세요. 미리보기에서 추가한 일정 등은 임시 상태입니다. 편집기가 앱 소스 파일을 직접 수정하지는 않습니다.
+시안 A와 B는 독립적으로 편집합니다. **원본**을 누르면 편집 전 배치를 잠시 확인할 수 있습니다. 미리보기에서 추가한 일정 등은 임시 상태입니다. 편집기가 앱 소스 파일을 직접 수정하지는 않습니다.
 
 ## 앱에 연결하기
 
@@ -46,11 +64,14 @@ Layout Tuner는 HTML 요소를 편집합니다. 위 두 파일을 개발용 화�
 <script>
   const tuner = LayoutTuner.mount(document.querySelector('#preview'), {
     id: 'my-app-toolbar',
+    project: 'auto',
     selected: 'actions',
     edit: true
   })
 </script>
 ```
+
+`project: 'auto'`는 HTTP로 접속한 localhost나 127.0.0.1에서 기본 제공 서버의 저장 기능을 찾습니다. HTML을 직접 열면 파일에 저장합니다. 작업 환경에 맞춰 [저장 방식을 지정](docs/FEATURES.ko.md#프로젝트에-저장하기)할 수도 있습니다.
 
 **새 화면**에서는 반복되는 요소마다 고유한 `data-lt` 키를 지정하고, `data-lt-name`에 레이어 이름을 적습니다. 아이콘과 글자는 별도 요소로 나누세요. 간격과 표시 순서를 조절할 묶음에는 Flex나 Grid를 사용합니다.
 
@@ -64,12 +85,14 @@ Layout Tuner는 HTML 요소를 편집합니다. 위 두 파일을 개발용 화�
 
 [skills/layout-tuner](skills/layout-tuner) 폴더 전체를 `$HOME/.agents/skills/layout-tuner`로 복사한 뒤 다음과 같이 요청할 수 있습니다.
 
-> 설정 페이지에 $layout-tuner를 붙여 줘. 버튼 크기와 순서, 간격을 직접 조절하고 미리보기에서는 원래 버튼도 누를 수 있게 해 줘.
+> 설정 페이지에 $layout-tuner를 붙여 줘. 버튼 크기와 순서, 간격을 직접 조절해서 프로젝트에 저장할 수 있게 해 줘. 미리보기에서는 원래 버튼도 누를 수 있어야 해.
+
+> 내가 저장한 설정 페이지 시안을 앱에 적용해 줘. 저장할 때 선택한 쪽을 쓰고 다른 시안도 비교할 수 있게 남겨 줘.
 
 ## 개발과 검증
 
 [예시 소스](demo/)와 [공통 편집기](skills/layout-tuner/assets/)를 수정하고 `node tools/build.mjs`를 실행하면 단일 HTML이 생성됩니다. `node tools/build.mjs --check`로 소스와 결과가 일치하는지 확인할 수 있습니다.
 
-브라우저 검사는 Node.js에서 Playwright와 Chromium을 사용할 수 있는 환경에서 `node tests/browser.mjs`와 `node tests/languages.mjs`를 실행합니다. Node.js 24와 Playwright 1.62.1로 검증했습니다.
+브라우저 검사는 Node.js에서 Playwright와 Chromium을 사용할 수 있는 환경에서 `node tests/browser.mjs`, `node tests/languages.mjs`, `node tests/project.mjs`를 실행합니다. Node.js 24와 Playwright 1.62.1로 검증했습니다.
 
 조작 방식은 [Moveable](https://github.com/daybrush/moveable), [interact.js](https://interactjs.io/docs/resizable/), [VisBug](https://github.com/GoogleChromeLabs/ProjectVisBug), [Design Mode](https://github.com/SandeepBaskaran/design-mode)를 참고했습니다. 실행 시 외부 라이브러리에 의존하지 않습니다.

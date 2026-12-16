@@ -30,6 +30,7 @@
     forward:'M15 5l6 6-6 6m5-6H9a5 5 0 0 0 0 10h4',
     select:'M4 3 20 11l-7 2-3 7Z', play:'M6 4v16l14-8Z',
     reset:'M4 10a8 8 0 1 1 1 7M4 4v6h6', out:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+    save:'M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 3v6h7V3M7 21v-8h10v8',
     down:'M6 9l6 6 6-6', up:'M6 15l6-6 6 6', right:'m9 5 7 7-7 7', parent:'M19 19V9H6M11 4 6 9l5 5',
     copy:'M8 8h12v12H8zM15 5V3H3v12h2', more:'M4 12h1m6 0h1m6 0h1',
     box:'M4 4h16v16H4z', type:'M4 8V4h16v4m-8-4v16m-4 0h8',
@@ -73,12 +74,97 @@
     }catch{/* The editor can also run without storage. */}
     return /^ko(?:-|$)/i.test(navigator.language)?'ko':'en';
   }
+  // A file handle is a browser permission, never part of the portable layout.
+  async function fileHandle(key,value){
+    let db;
+    try{
+      db=await new Promise((resolve,reject)=>{
+        const req=indexedDB.open('layout-tuner-files',1);
+        req.onupgradeneeded=()=>req.result.createObjectStore('files');
+        req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+      });
+      return await new Promise((resolve,reject)=>{
+        const tx=db.transaction('files',value?'readwrite':'readonly'),store=tx.objectStore('files');
+        const req=value?store.put(value,key):store.get(key);
+        tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error);
+      });
+    }catch{/* File access can still work for the current tab. */}
+    finally{db?.close()}
+  }
+
+  function projectStorage(id,options){
+    const config=options.project;
+    if(!config)return null;
+    const name=id.replace(/[^\w가-힣-]/g,'-')+'.json',path='ui-layouts/'+name;
+    if(typeof config==='object'){
+      return {kind:'app',path:config.path||id,read:()=>config.load(),write:data=>config.save(data)};
+    }
+    const key=json([location.pathname,id]),access={mode:'readwrite'};
+    let handle,contents,revision;
+    const fileMode=()=>typeof window.showSaveFilePicker==='function'?'file':'download';
+    const local=config==='local'||(config==='auto'&&location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname));
+    const target={kind:local?'server':fileMode(),name,path};
+    async function server(data){
+      const request=data?{method:'PUT',headers:{'Content-Type':'application/json','X-Layout-Revision':revision},body:json(data)}:{};
+      const res=await fetch('/__layout-tuner/'+encodeURIComponent(id),{...request,mode:'same-origin',cache:'no-store',redirect:'error'});
+      if(!revision&&config==='auto'&&([404,405].includes(res.status)||res.ok&&res.headers.get('content-type')?.includes('text/html'))){
+        target.kind=fileMode();return target.read();
+      }
+      if(res.status===409)throw Error('conflict');
+      if(!res.ok)throw Error('server');
+      const result=await res.json();
+      if(typeof result.revision!=='string'||!result.revision||!data&&!Object.hasOwn(result,'snapshot'))throw Error('server');
+      revision=result.revision;target.path=result.path||path;target.time=result.updatedAt;
+      return result.snapshot;
+    }
+    target.read=async manual=>{
+      if(target.kind==='server')return server();
+      if(target.kind==='download')return null;
+      if(!handle&&options.storage!==false)handle=await fileHandle(key);
+      if(!handle)return null;
+      target.path=handle.name;
+      const permission=manual?await handle.requestPermission(access):await handle.queryPermission({mode:'read'});
+      if(permission!=='granted')throw Error('permission');
+      const file=await handle.getFile();
+      contents=await file.text();target.time=file.lastModified;
+      return JSON.parse(contents);
+    };
+    target.write=async (snapshot,as)=>{
+      if(target.kind==='server')return server(snapshot);
+      const pick=as||!handle;
+      let file=handle;
+      if(pick){
+        try{file=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Layout Tuner',accept:{'application/json':['.json']}}]})}
+        catch(e){
+          if(!handle&&['SecurityError','NotSupportedError','NotAllowedError'].includes(e.name)){
+            target.kind='download';throw Error('picker');
+          }
+          throw e;
+        }
+      }else if(await file.requestPermission(access)!=='granted')throw Error('permission');
+      const existing=await (await file.getFile()).text();
+      if(!pick&&existing!==contents)throw Error('conflict');
+      if(pick&&existing){
+        let data;
+        try{data=JSON.parse(existing)}catch{throw Error('wrong-file')}
+        if(data?.format!=='layout-tuner'||data.page!==id||data.version!==1)throw Error('wrong-file');
+      }
+      const text=json(snapshot,null,2)+'\n',writer=await file.createWritable();
+      try{await writer.write(text);await writer.close()}
+      catch(error){await writer.abort().catch(()=>{});throw error}
+      handle=file;contents=text;target.path=file.name;target.time=Date.now();
+      if(options.storage!==false)await fileHandle(key,handle);
+    };
+    return target;
+  }
+
   function mount(root, options={}) {
     let locale=preferredLocale(options);
     const t=(en,ko)=>locale==='ko'?ko:en;
     if(typeof root==='string') root=document.querySelector(root);
     if(!(root instanceof HTMLElement))throw Error(t('Select an HTML root to edit.','편집할 HTML 영역이 필요해요.'));
     const id=options.id||root.id||location.pathname, storeKey='layout-tuner:v1:'+id;
+    const project=projectStorage(id,options);
     const controller=new AbortController(), clean=controller.signal, hosts=[];
     const on=(el,name,fn,capture=false)=>el.addEventListener(name,fn,{capture,signal:clean});
     function surface(container,name,html) {
@@ -93,7 +179,8 @@
     const side=surface(options.inspector,'inspector','<aside class="panel '+(options.inspector?'':'fixed')+'">'+
       '<div class="sideHead"></div><div id="fields"></div></aside>');
     const tree=surface(options.layers,'layers','<aside class="layers '+(options.layers?'':'fixed left')+'">'+
-      '<div class="sideHead"></div><div id="tree"></div><div id="changes"></div></aside>');
+      '<div class="sideHead"></div><div id="tree"></div><div id="changes"></div>'+
+      (project?'<div id="projectStatus" role="status"></div>':'')+'</aside>');
     const glass=surface(null,'overlay','<div class="glass"><div id="hover" hidden></div><div id="extra"></div><div id="gaps"></div><div id="guides"></div><div id="frame" hidden>'+
       ['nw','n','ne','e','se','s','sw','w'].map(d=>'<b data-dir="'+d+'"></b>').join('')+'<span id="badge"></span></div></div><div class="toast" role="status" hidden></div>');
     function chrome() {
@@ -106,8 +193,12 @@
         button('undo',t('Undo','실행 취소')+' · Ctrl+Z','back')+button('redo',t('Redo','다시 실행')+' · Ctrl+Shift+Z','forward')+
         '<i></i>'+button('original',t('Compare with original','원본 대조'),'eye',t('Original','원본'),'hasLabel')+
         button('mode',t('Switch between editing and preview','편집과 미리보기 전환'),'play','','hasLabel')+
-        '<div class="files">'+button('files',t('Export options','저장과 내보내기'),'out',t('Export','내보내기'),'primary')+
-        '<div class="menu" hidden>'+[
+        (project?button('projectSave','','save','','primary hasLabel'):'')+
+        '<div class="files">'+button('files',t('Export options','저장과 내보내기'),'out',t('Export','내보내기'),project?'export':'primary')+
+        '<div class="menu" hidden>'+(project?'<div id="saveInfo"></div>'+
+          [['projectRead','reset',t('Reload saved layout','저장한 배치 다시 열기')],['fileAs','save',t('Save file as…','다른 파일에 저장…')],
+           ['recover','back',t('Restore browser draft','브라우저 초안 복원')]]
+          .map(([cmd,ico,name])=>button(cmd,name,ico,name)).join(''):'')+[
           ['save','out',t('Save JSON','JSON으로 저장')],['load','box',t('Load JSON','JSON 불러오기')],
           ['copy','copy',t('Copy changes','변경 내용 복사')],['resetAll','reset',t('Reset this variant','현재 시안 초기화')]
         ].map(([cmd,ico,name])=>button(cmd,name,ico,name)).join('')+'<input hidden type="file" accept=".json,application/json"></div></div>';
@@ -127,6 +218,7 @@
     let nodes=new Map(), keys=new WeakMap(), baseNames=new Map(), parents=new Map(), children=new Map();
     const collapsed=new Set(), originals=new Map(), words=new Map(), previous=[], future=[], closed=new Set();
     let gesture=null, pending=null, raf=0, rebuild=false, destroyed=false, first=true, note='', popTimer;
+    let busy='',problem='',baseline='',recoverDraft,edited=false,hasDraft=false;
     const docks={layers:q('.fixed',tree),inspector:q('.fixed',side)};
     const narrow=matchMedia('(max-width:680px)');
     const shown={layers:!narrow.matches,inspector:true};
@@ -243,7 +335,7 @@
       return {active:obj.active,variants:obj.variants};
     }
     function store() {
-      note='';const snapshot=pack();
+      edited=true;note='';const snapshot=pack();
       if(options.storage!==false)try{localStorage.setItem(storeKey,json(snapshot))}catch{note='write'}
       options.onChange?.(snapshot);
     }
@@ -325,8 +417,9 @@
       const count=Object.keys(active()).length;
       const message=[t('Variant ','시안 ')+state.active,t(count+' edited',count+'개 수정')];
       if(missing)message.push(t(missing+' unavailable','화면 밖 '+missing+'개'));
-      else if(options.storage!==false)message.push(t('Autosave','자동 저장'));
+      else if(options.storage!==false)message.push(project?t('Local draft','초안 자동 저장'):t('Autosave','자동 저장'));
       q('#changes',tree).textContent=status||message.join(' · ');
+      if(project)projectView();
     }
     const labels={
       x:['Horizontal offset','가로 이동'],y:['Vertical offset','세로 이동'],w:['Width','너비'],h:['Height','높이'],
@@ -725,12 +818,105 @@
       change(()=>{state=next;compare=false;editing=true});
       tell(t('Both variants loaded.','두 시안을 불러왔어요.'));
     }
-    function save() {
-      const a=document.createElement('a');a.download=id.replace(/[^\w가-힣-]/g,'-')+'.layout.json';
+    function save(name) {
+      const a=document.createElement('a');a.download=name||id.replace(/[^\w가-힣-]/g,'-')+'.layout.json';
       a.href=URL.createObjectURL(new Blob([jsonPretty(pack())],{type:'application/json'}));a.click();
       setTimeout(()=>URL.revokeObjectURL(a.href),1500);
     }
     const jsonPretty=v=>json(v,null,2);
+    // Only the explicit action below writes to a project. Edits and undo stay local.
+    function issue(){
+      switch(problem){
+        case 'permission':return t('Reconnect the file to read it first.','파일을 다시 연결해 저장값을 확인하세요.');
+        case 'conflict':return t('The saved layout changed. Reload it before saving.','다른 곳에서 변경됐어요. 저장한 배치를 다시 열어 주세요.');
+        case 'read':return t('Could not read the layout. Retry or export JSON.','저장값을 읽지 못했어요. 다시 열거나 JSON으로 내보내세요.');
+        case 'wrong-file':return t('Choose a new file or one for this screen.','새 파일이나 이 화면의 파일을 선택하세요.');
+        case 'write':return t('Save failed. Retry or export JSON.','저장 실패 · 다시 시도하거나 JSON으로 내보내세요.');
+      }
+    }
+    function projectView(){
+      const {kind,path,time}=project,file=kind==='file',download=kind==='download';
+      const retry=['permission','conflict','read'].includes(problem);
+      const changed=json(state)!==(baseline||json(empty()));
+      const label=busy==='read'?t('Opening…','불러오는 중…'):busy?t('Saving…','저장 중…'):
+        problem==='permission'?t('Reconnect file','파일 다시 연결'):retry?t('Reload layout','저장값 다시 열기'):
+        download?t('Download JSON','JSON 내려받기'):file?t('Save to file','파일에 저장'):t('Save to project','프로젝트에 저장');
+      const b=act('projectSave',bar);
+      b.innerHTML=icon(retry?'reset':download?'out':'save')+esc(label);
+      b.setAttribute('aria-label',label);b.title=label+' · '+path;b.disabled=!!busy||compare;
+      b.classList.toggle('dirty',changed&&!busy);
+      const read=act('projectRead',bar),restore=act('recover',bar),as=act('fileAs',bar);
+      read.hidden=download||file&&!baseline&&!retry;read.disabled=!!busy||compare;
+      as.hidden=!file||!baseline&&!problem;as.disabled=!!busy||compare;
+      restore.hidden=!recoverDraft;restore.disabled=!!busy||!editable();
+      const when=time?new Date(time).toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit'}):'';
+      const saved=(file?t('File saved','파일 저장됨'):t('Project saved','프로젝트 저장됨'))+(when?' · '+when:'');
+      const description=busy?label:issue()||(download?t('Move the download to','내려받은 파일을 옮길 위치'):
+        baseline&&!changed?saved:changed?t('Unsaved changes','아직 저장하지 않은 변경'):
+        file?t('Choose a file on first save','첫 저장 때 파일을 선택하세요'):t('Project destination','프로젝트 저장 위치'));
+      const info=description+'\n'+path;
+      const status=q('#projectStatus',tree);
+      status.textContent=info;status.title=info;status.classList.toggle('error',!!problem);
+      q('#saveInfo',bar).textContent=info;
+    }
+    async function readProject(manual){
+      if(busy||destroyed)return false;
+      const before=json(state);
+      busy='read';problem='';projectView();
+      try{
+        const snapshot=await project.read(manual);
+        if(destroyed)return false;
+        if(snapshot===null){baseline='';return true}
+        const next=parse(snapshot);baseline=json(next);
+        if(before!==baseline&&(manual||!edited)&&!pending&&!gesture&&before===json(state)){
+          if(manual)previous.push(before);
+          if(edited||hasDraft)recoverDraft=state;
+          state=next;future.length=0;render();
+          if(recoverDraft)tell(t('Saved layout opened. Recover your draft under Export.','저장한 배치를 열었어요. 내보내기에서 초안을 복원할 수 있어요.'));
+        }
+        return true;
+      }catch(e){
+        problem=e.message==='permission'?'permission':'read';
+        if(!destroyed)tell(issue());return false;
+      }finally{
+        busy='';if(!destroyed)projectView();
+      }
+    }
+    async function saveProject(as){
+      if(!project||destroyed||busy||gesture||compare)return false;
+      flush();
+      if(!as&&['permission','read','conflict'].includes(problem)){await readProject(true);return false}
+      if(project.kind==='download'){
+        save(project.name);
+        tell(t('Move the downloaded file to ','내려받은 파일을 옮길 위치 · ')+project.path);
+        return false;
+      }
+      const snapshot=pack(),sent=json(state),prior=problem;
+      busy='write';problem='';projectView();
+      try{
+        parse(snapshot);
+        if(await project.write(snapshot,as)===false)throw Error('write');
+        if(destroyed)return true;
+        baseline=sent;
+        if(project.kind==='app')project.time=Date.now();
+        if(options.storage!==false&&project.kind!=='file'&&json(state)===sent)try{
+          if(localStorage.getItem(storeKey)===json(snapshot))localStorage.removeItem(storeKey);
+        }catch{/* The explicit save already succeeded. */}
+        tell(t('Saved · ','저장 완료 · ')+project.path);
+        return true;
+      }catch(e){
+        if(e.name==='AbortError'){problem=prior;return false}
+        if(project.kind==='download'){
+          if(!destroyed)tell(t('File access is blocked. Choose Download JSON.','파일 선택이 차단됐어요. JSON 내려받기를 눌러 주세요.'));
+          return false;
+        }
+        problem=as&&prior?prior:['conflict','permission','wrong-file'].includes(e.message)?e.message:'write';
+        if(!destroyed)tell(issue());return false;
+      }finally{
+        busy='';if(!destroyed)projectView();
+      }
+    }
+
     async function copy() {
       const text=jsonPretty({page:id,variant:state.active,changes:active()});
       try{await navigator.clipboard.writeText(text);tell(t('Changes copied.','현재 시안의 변경 내용을 복사했어요.'))}
@@ -778,6 +964,12 @@
       if(cmd==='lang-ko'||cmd==='lang-en'){setLocale(cmd.slice(5));return}
       if(cmd==='original'){compare=!compare;render();return}
       if(cmd==='mode'){mode(!editing);return}
+      if(cmd==='projectSave'||cmd==='fileAs'){saveProject(cmd==='fileAs');return}
+      if(cmd==='projectRead'){readProject(true);return}
+      if(cmd==='recover'&&recoverDraft&&editable()){
+        const draft=recoverDraft;recoverDraft=null;
+        change(()=>{state=draft});return;
+      }
       if(cmd==='closeLayers'){
         if(options.layers)options.onCloseLayers();
         else{
@@ -878,15 +1070,19 @@
     const resize=new ResizeObserver(()=>schedule());
     on(window,'scroll',()=>schedule(),true);on(window,'resize',()=>schedule());
     if(options.initial)state=parse(options.initial);
-    else if(options.storage!==false)try{const s=localStorage.getItem(storeKey);if(s)state=parse(s)}catch{note='read'}
+    else if(options.storage!==false)try{
+      const s=localStorage.getItem(storeKey);
+      if(s){state=parse(s);hasDraft=true}
+    }catch{note='read'}
     scan();
     const selected=options.selected||root.querySelector('[data-lt-start]')?.dataset.lt;
     if(selected&&nodes.has(selected))selection=[selected];
     localize();
     mode(options.edit!==false);
     observer.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['data-lt','data-lt-name','id']});resize.observe(root);
+    const ready=project?readProject(false):Promise.resolve(false);
     return {
-      get locale(){return locale},setLocale,
+      get locale(){return locale},setLocale,ready,saveProject:()=>saveProject(false),
       select:choose, edit:mode, export:pack, load, undo:()=>action('undo'),redo:()=>action('redo'),
       refresh:()=>schedule(true),measure:()=>schedule(),
       destroy(){
