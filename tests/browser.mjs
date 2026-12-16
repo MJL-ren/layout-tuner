@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const browser=await chromium.launch({headless:true});
 try {
-  const p=await browser.newPage({viewport:{width:1550,height:960}});
+  const p=await browser.newPage({viewport:{width:1550,height:960},locale:'ko-KR'});
   const errors=[];
   p.on('pageerror',e=>{console.error(e); errors.push(e.message)});
   p.on('requestfailed',r=>errors.push(r.url().slice(0,100)));
