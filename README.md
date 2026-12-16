@@ -1,10 +1,41 @@
-# Layout Tuner
+<h1 align="center">Layout Tuner</h1>
 
-**English** · [한국어](README.ko.md)
+<p align="center">
+  <strong>English</strong> · <a href="README.ko.md">한국어</a>
+</p>
 
-Fine-tune an HTML interface by dragging elements or typing exact values. Adjust the gap between buttons, move an icon or change a label’s letter spacing. Save the result as JSON for your next session, a teammate or a coding agent.
+<p align="center">
+  <strong>Fine-tune HTML apps and game HUDs in your browser.</strong><br>
+  Drag elements, resize buttons or type exact values. Compare two layouts and save both as JSON.
+</p>
 
-**[Download ZIP](https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip)** · [Single HTML file](index.html) · [Controls](docs/FEATURES.md) · [Codex skill](#optional-codex-workflow) · [MIT license](LICENSE)
+<p align="center">
+  <a href="https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip">Download ZIP</a> ·
+  <a href="docs/FEATURES.md">Controls</a> ·
+  <a href="#save-a-layout-for-the-next-person-or-ai">Project saving</a> ·
+  <a href="#add-it-to-your-app">App integration</a> ·
+  <a href="LICENSE">MIT license</a>
+</p>
+
+## Quick start
+
+**1. Install the skill.** Copy both lines into a Codex chat.
+
+```text
+Use $skill-installer to install Layout Tuner from this GitHub folder.
+https://github.com/MJL-ren/layout-tuner/tree/main/skills/layout-tuner
+```
+
+**2. Open your project in Codex.** Try this request on an existing page.
+
+```text
+Add $layout-tuner to my settings page so I can resize and reorder buttons,
+adjust the spacing and save the layout to the project.
+```
+
+**Try it without Codex.** [Download the ZIP](https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip), extract it and open `index.html`. Both examples work offline without Node.js.
+
+## Examples
 
 **Game HUD** · Drag a pink handle to change the spacing between all four action buttons.
 
@@ -16,7 +47,7 @@ Fine-tune an HTML interface by dragging elements or typing exact values. Adjust 
 
 ## Try it in a browser
 
-Extract the ZIP and open `index.html` in a browser. For just the demo, open [index.html on GitHub](index.html) and choose **Download raw file**. This one file contains the editor, a game HUD, a planner and their artwork. It works offline without Node.js or Codex.
+For the demo alone, open [index.html on GitHub](index.html), choose **Download raw file** and open the downloaded file in your browser.
 
 1. In **Game HUD**, drag a pink handle between the bottom buttons. The entire row updates.
 2. Click **Bag**. Enter `160` for **W** and `64` for **H**, or drag the field labels horizontally.
@@ -89,13 +120,13 @@ The editor can move or resize an image, SVG or canvas as a whole. Editing object
 
 ## Optional Codex workflow
 
-To install the skill, paste this request into Codex.
+Use [Quick start](#quick-start) or manually copy the entire [skills/layout-tuner](skills/layout-tuner) folder to `$HOME/.agents/skills/layout-tuner`.
 
-> Use `$skill-installer` to install https://github.com/MJL-ren/layout-tuner/tree/main/skills/layout-tuner
+**When building a new screen**
 
-For a manual install, copy the entire [skills/layout-tuner](skills/layout-tuner) directory to `$HOME/.agents/skills/layout-tuner`. Then try these requests.
+> Build a settings page with `$layout-tuner`. Let me adjust each icon and label separately. Keep the controls working in Preview.
 
-> Use $layout-tuner on the settings page. Let me resize buttons and adjust order and spacing. Keep Preview interactive and connect Save to the project.
+**After saving a design**
 
 > Apply my saved settings layout to the app. Use the active variant and keep the other one for comparison.
 

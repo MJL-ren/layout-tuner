@@ -1,10 +1,41 @@
-# Layout Tuner
+<h1 align="center">Layout Tuner</h1>
 
-[English](README.md) · **한국어**
+<p align="center">
+  <a href="README.md">English</a> · <strong>한국어</strong>
+</p>
 
-HTML 화면에서 요소를 끌거나 숫자를 입력해 디자인을 조정하는 도구입니다. 버튼 사이 간격을 바꾸고, 아이콘만 옮기거나 글자의 자간을 조절할 수 있습니다. 결과를 JSON으로 저장해 다음 작업을 이어 가거나 동료와 담당 AI에게 전달하세요.
+<p align="center">
+  <strong>브라우저에서 HTML 앱과 게임 HUD를 직접 조정하세요.</strong><br>
+  마우스로 끌거나 숫자를 입력해 위치와 크기를 맞추고, 두 시안을 비교해 JSON으로 저장할 수 있습니다.
+</p>
 
-**[전체 ZIP 받기](https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip)** · [단독 HTML](index.html) · [조작법과 단축키](docs/FEATURES.ko.md) · [Codex 스킬](#codex에서-사용하기) · [MIT 라이선스](LICENSE)
+<p align="center">
+  <a href="https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip">전체 ZIP 받기</a> ·
+  <a href="docs/FEATURES.ko.md">조작법과 단축키</a> ·
+  <a href="#다음-작업을-위해-프로젝트에-저장하기">프로젝트에 저장</a> ·
+  <a href="#앱에-연결하기">앱에 연결</a> ·
+  <a href="LICENSE">MIT 라이선스</a>
+</p>
+
+## 빠른 시작
+
+**1. Codex에 설치하기** · 아래 두 줄을 함께 복사해 Codex 채팅창에 붙여 넣으세요.
+
+```text
+$skill-installer로 아래 GitHub 폴더의 Layout Tuner 스킬을 설치해 줘.
+https://github.com/MJL-ren/layout-tuner/tree/main/skills/layout-tuner
+```
+
+**2. 내 프로젝트에 적용하기** · Codex에서 작업할 프로젝트를 열고 이렇게 요청하세요.
+
+```text
+설정 페이지에 $layout-tuner 스킬을 적용해 줘.
+버튼 크기와 간격, 순서를 직접 조정하고 프로젝트에 저장하고 싶어.
+```
+
+**설치 없이 체험하기** · [ZIP 파일](https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip)을 받아 압축을 풀고 `index.html`을 여세요. 두 예시 모두 Codex나 Node.js 없이 오프라인으로 쓸 수 있습니다.
+
+## 화면 예시
 
 **게임 HUD** · 분홍색 손잡이를 끌면 하단 버튼 네 개의 간격이 함께 바뀝니다.
 
@@ -16,7 +47,7 @@ HTML 화면에서 요소를 끌거나 숫자를 입력해 디자인을 조정하
 
 ## 브라우저에서 바로 사용하기
 
-ZIP 압축을 풀고 `index.html`을 브라우저로 여세요. 예시만 써 보려면 [GitHub의 index.html](index.html)에서 **Download raw file**을 누르세요. 편집기와 게임 HUD, 일정 앱, 그림이 모두 이 파일에 들어 있습니다. Node.js나 Codex를 설치하지 않아도 오프라인으로 쓸 수 있습니다.
+예시 파일 하나만 받으려면 [GitHub의 index.html](index.html)에서 **Download raw file**을 누르고 내려받은 파일을 브라우저로 여세요.
 
 1. **게임 HUD**에서 하단 버튼 사이의 분홍색 손잡이를 끌어 보세요. 같은 줄의 버튼 간격이 함께 바뀝니다.
 2. **가방** 버튼을 클릭하고 **W**에 `160`, **H**에 `64`를 입력하세요. W나 H 글자를 좌우로 끌어도 됩니다.
@@ -89,13 +120,13 @@ Layout Tuner는 HTML 요소를 편집합니다. 위 두 파일을 개발용 화�
 
 ## Codex에서 사용하기
 
-Codex에 다음 문장을 붙여 넣으면 스킬을 설치할 수 있습니다.
+[빠른 시작](#빠른-시작)에서 Codex에 설치를 요청하거나 [skills/layout-tuner](skills/layout-tuner) 폴더 전체를 `$HOME/.agents/skills/layout-tuner`로 복사하세요.
 
-> `$skill-installer`로 https://github.com/MJL-ren/layout-tuner/tree/main/skills/layout-tuner 스킬을 설치해 줘.
+**새 화면을 만들 때**
 
-직접 설치하려면 [skills/layout-tuner](skills/layout-tuner) 폴더 전체를 `$HOME/.agents/skills/layout-tuner`로 복사하세요. 설치 후에는 이렇게 요청해 보세요.
+> 설정 페이지를 처음부터 `$layout-tuner`로 만들어 줘. 아이콘과 글자를 따로 조정할 수 있게 하고, 미리보기에서는 버튼이 실제로 동작하게 해 줘.
 
-> 설정 페이지에 $layout-tuner를 붙여 줘. 버튼 크기와 순서, 간격을 직접 조절해서 프로젝트에 저장할 수 있게 해 줘. 미리보기에서는 원래 버튼도 누를 수 있어야 해.
+**시안을 저장한 뒤**
 
 > 내가 저장한 설정 페이지 시안을 앱에 적용해 줘. 저장할 때 선택한 쪽을 쓰고 다른 시안도 비교할 수 있게 남겨 줘.
 
