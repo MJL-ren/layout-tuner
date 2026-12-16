@@ -6,7 +6,13 @@ HTML 화면에서 요소를 끌거나 숫자를 입력해 디자인을 조정하
 
 **[전체 ZIP 받기](https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip)** · [단독 HTML](index.html) · [조작법과 단축키](docs/FEATURES.ko.md) · [Codex 스킬](#codex에서-사용하기) · [MIT 라이선스](LICENSE)
 
+**게임 HUD** · 분홍색 손잡이를 끌면 하단 버튼 네 개의 간격이 함께 바뀝니다.
+
 ![하단 버튼 묶음을 선택한 Layout Tuner 화면. 버튼 사이에는 분홍색 간격 손잡이가 있고 오른쪽에는 크기 조절 항목이 있습니다.](docs/editor-ko.png)
+
+**기존 앱** · 일정 앱 Daybook에서 **일정 추가** 버튼을 160 × 56px로 맞추고, 더하기 기호와 글자 사이를 12px로 조정한 모습입니다.
+
+![일정 추가 버튼에 크기 조절 손잡이가 표시되고 오른쪽 속성 패널에 바꾼 너비, 높이, 가로 간격이 강조된 화면](docs/editor-app-ko.png)
 
 ## 브라우저에서 바로 사용하기
 

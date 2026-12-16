@@ -6,7 +6,13 @@ Fine-tune an HTML interface by dragging elements or typing exact values. Adjust 
 
 **[Download ZIP](https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip)** · [Single HTML file](index.html) · [Controls](docs/FEATURES.md) · [Codex skill](#optional-codex-workflow) · [MIT license](LICENSE)
 
+**Game HUD** · Drag a pink handle to change the spacing between all four action buttons.
+
 ![Layout Tuner with the action bar selected, pink spacing handles between buttons and size controls in the inspector](docs/editor-en.png)
+
+**Existing app** · In the Daybook planner, the **Add task** button is set to 160 × 56 px with a 12 px gap between the plus sign and the label.
+
+![Daybook with Add task selected, resize handles around the button and its width, height and gap highlighted in Properties](docs/editor-app-en.png)
 
 ## Try it in a browser
 
