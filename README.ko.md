@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip">전체 ZIP 받기</a> ·
+  <a href="https://github.com/MJL-ren/layout-tuner/releases/latest">최신 릴리스</a> ·
   <a href="docs/FEATURES.ko.md">조작법과 단축키</a> ·
   <a href="#다음-작업을-위해-프로젝트에-저장하기">프로젝트에 저장</a> ·
   <a href="#앱에-연결하기">앱에 연결</a> ·
@@ -34,6 +35,8 @@ https://github.com/MJL-ren/layout-tuner/tree/main/skills/layout-tuner
 ```
 
 **설치 없이 체험하기** · [ZIP 파일](https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip)을 받아 압축을 풀고 `index.html`을 여세요. 두 예시 모두 Codex나 Node.js 없이 오프라인으로 쓸 수 있습니다.
+
+**HUD Lab** · 압축을 푼 폴더에서 `demo/workbench/index.html`을 여세요. 주택 카드를 옮기고 **연구** 탭으로 갔다가 **건설**로 돌아와 보세요. 별 위에서 Alt+클릭하면 겹친 장식을 고를 수 있고, **시곗바늘**을 누르면 바늘만 따로 움직일 수 있습니다.
 
 ## 화면 예시
 
@@ -66,6 +69,12 @@ node skills/layout-tuner/scripts/serve.mjs --pages fox-forest,daybook
 ```
 
 서버가 실행되는 동안 [로컬 편집기](http://127.0.0.1:4173/)를 열고 A/B 중 적용할 시안을 선택한 뒤 **프로젝트에 저장**을 누르세요. [ui-layouts 폴더](ui-layouts/)에 게임 HUD는 `fox-forest.json`, 기존 앱은 `daybook.json`으로 저장됩니다. 같은 주소를 다른 브라우저에서 열어도 저장한 디자인부터 보입니다. 서버는 Ctrl+C로 종료합니다.
+
+**HUD Lab**은 압축을 푼 폴더에서 [start-hud-lab.cmd](start-hud-lab.cmd)나 아래 명령을 실행한 뒤 [로컬 HUD Lab](http://127.0.0.1:4174/demo/workbench/?lang=ko)을 여세요. 배치는 `ui-layouts/woodland-camp.json`에 저장됩니다.
+
+```sh
+node skills/layout-tuner/scripts/serve.mjs --web . --pages woodland-camp,fox-forest,daybook --port 4174
+```
 
 | 작업 환경 | 저장 방법 |
 | --- | --- |
@@ -112,7 +121,7 @@ Layout Tuner는 HTML 요소를 편집합니다. 위 두 파일을 개발용 화�
 
 **새 화면**에서는 반복되는 요소마다 고유한 `data-lt` 키를 지정하고, `data-lt-name`에 레이어 이름을 적습니다. 아이콘과 글자는 별도 요소로 나누세요. 간격과 표시 순서를 조절할 묶음에는 Flex나 Grid를 사용합니다.
 
-**기존 화면**에서는 다시 그려도 사라지지 않는 바깥 영역에 연결합니다. 원래 HTML ID를 사용할 수 있습니다. 자주 바뀌는 목록은 각 항목의 고유 ID를 키로 지정하세요. `edit: false`로 시작하면 **편집하기**를 누르기 전까지 앱이 평소처럼 작동합니다. [최소 예시](tests/retrofit.html)
+**기존 화면**에서는 다시 그려도 사라지지 않는 바깥 영역에 연결합니다. 원래 HTML ID를 사용할 수 있습니다. 자주 바뀌는 목록은 각 항목의 고유 ID를 키로 지정하세요. `edit: false`로 시작하면 **편집하기**를 누르기 전까지 앱이 평소처럼 작동합니다. [최소 예시](tests/retrofit.html)와 [HUD Lab](demo/workbench/index.html)에서 동작을 확인할 수 있습니다. HUD Lab은 화면 배율에 맞춘 패널 배치, 다시 그리는 목록, 실시간 수치와 시곗바늘을 따로 조정하는 [연결 예시](skills/layout-tuner/references/existing-ui.md)입니다.
 
 **언어**는 `locale`을 생략하면 마지막 선택이나 브라우저 설정을 따릅니다. `locale: 'ko'` 또는 `locale: 'en'`으로 처음 열릴 언어를 지정하고, 나중에 `tuner.setLocale('en')`으로 전환할 수 있습니다. 편집기 언어를 바꿔도 실제 앱의 문구와 HTML 언어는 유지됩니다. 앱도 함께 전환하려면 `onLocaleChange`에 연결하세요.
 
@@ -132,9 +141,11 @@ Layout Tuner는 HTML 요소를 편집합니다. 위 두 파일을 개발용 화�
 
 ## 개발과 검증
 
+[최신 릴리스](https://github.com/MJL-ren/layout-tuner/releases/latest)에서 [스킬 ZIP](https://github.com/MJL-ren/layout-tuner/releases/latest/download/layout-tuner-skill.zip)과 [단독 실행 HTML](https://github.com/MJL-ren/layout-tuner/releases/latest/download/index.html)을 받을 수 있습니다. 앱에서 사용 중인 버전은 브라우저 콘솔에서 `LayoutTuner.version`으로 확인하세요. [변경 기록](CHANGELOG.md)과 [릴리스 방법](docs/RELEASING.md)도 참고하세요.
+
 [예시 소스](demo/)와 [공통 편집기](skills/layout-tuner/assets/)를 수정하고 `node tools/build.mjs`를 실행하면 단일 HTML이 생성됩니다. `node tools/build.mjs --check`로 소스와 결과가 일치하는지 확인할 수 있습니다.
 
-브라우저 검사는 Node.js에서 Playwright와 Chromium을 사용할 수 있는 환경에서 `node tests/browser.mjs`, `node tests/languages.mjs`, `node tests/project.mjs`를 실행합니다. Node.js 24와 Playwright 1.62.1로 검증했습니다.
+브라우저 검사는 Node.js에서 Playwright와 Chromium을 사용할 수 있는 환경에서 `node tests/browser.mjs`, `node tests/languages.mjs`, `node tests/project.mjs`, `node tests/workbench.mjs`를 실행합니다. Node.js 24와 Playwright 1.62.1로 검증했습니다.
 
 조작 방식은 [Moveable](https://github.com/daybrush/moveable), [interact.js](https://interactjs.io/docs/resizable/), [VisBug](https://github.com/GoogleChromeLabs/ProjectVisBug), [Design Mode](https://github.com/SandeepBaskaran/design-mode)를 참고했습니다. 실행 시 외부 라이브러리에 의존하지 않습니다.
 

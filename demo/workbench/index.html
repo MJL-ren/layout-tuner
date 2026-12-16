@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout Tuner · HUD Lab</title>
+<link rel="stylesheet" href="workbench.css">
+<body>
+<div id="lab">
+  <header>
+    <a class="brand" href="../../index.html" title="Layout Tuner">
+      <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#4858ef"/><path d="M8 8v16h16M14 8h10v10H14Z" stroke="white" stroke-width="3" fill="none"/></svg>
+      <strong>Layout Tuner</strong><span>HUD Lab</span>
+    </a>
+    <div id="toolbar"></div>
+  </header>
+  <main>
+    <div class="row">
+      <nav><button data-menu="build" data-en="Build">건설</button><button data-menu="research" data-en="Research">연구</button></nav>
+      <button id="add" data-en="Gold +10">금화 +10</button>
+      <div class="fill"></div>
+      <select id="zoom" aria-label="Zoom"><option value="fit" data-en="Fit">화면 맞춤</option><option value="1">100%</option><option value="2">200%</option></select>
+      <button id="full" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+    <div id="viewport">
+      <div id="space">
+        <section id="scene">
+          <div id="wallet" class="plate" data-lt-group data-label="자원 선반|Resource shelf">
+            <i id="coin" data-label="금화 아이콘|Gold coin"></i>
+            <strong id="gold" data-lt-live data-label="금화 수치|Gold amount">1,280</strong>
+            <i id="gem" data-label="보석 아이콘|Gem"></i>
+            <strong id="gems" data-lt-live data-label="보석 수치|Gem amount">86</strong>
+          </div>
+          <div id="clockBox" data-label="시계 묶음|Clock group">
+            <canvas id="clock" width="360" height="360" data-label="시계 캔버스|Clock canvas"></canvas>
+            <i id="ring" data-label="시계 테두리|Clock ring"></i>
+            <i id="hand" data-label="시곗바늘|Clock hand"></i>
+          </div>
+          <div id="nameplate" class="plate" data-label="지도 이름표|Map title">
+            <small id="chapter">WOODLANDS &nbsp; / &nbsp; 03</small>
+            <strong id="town" data-en="Mosswood Camp">이끼숲 야영지</strong>
+          </div>
+          <button class="marker" id="camp" data-lt-group data-label="야영지|Camp">
+            <svg id="tent" viewBox="0 0 64 55" data-label="천막 그림|Tent"><path d="M28 0h9l24 50H3z" fill="#f3ab57"/><path d="m31 14 12 35H17Z" fill="#733e34"/><path d="m23 3 35 46M40 3 5 49M0 50h64" stroke="#57332a" stroke-width="4" stroke-linecap="round" fill="none"/></svg>
+            <span id="star" data-label="별 장식|Star decoration">★</span>
+          </button>
+          <div id="guide" class="plate" data-label="탐험 동료|Companion">
+            <img id="fox" src="../fox.svg" data-label="여우 초상|Fox portrait" alt="Fox">
+            <span id="pet" data-en="Maple">단풍</span>
+          </div>
+          <div id="speed" class="plate" data-label="시간 조절|Time controls">
+            <button id="pause" aria-label="Pause">Ⅱ</button><button id="play" aria-label="Play">▶</button><button id="fast" aria-label="Fast">▶▶</button>
+          </div>
+          <div id="cards" class="plate" data-label="선택 카드|Cards"></div>
+        </section>
+      </div>
+    </div>
+    <div class="controls">
+      <button data-focus="gold" data-en="Live value">실시간 수치</button>
+      <button data-focus="star" data-en="Decoration">겹친 장식</button>
+      <button data-focus="clock" data-en="Canvas">캔버스</button>
+      <button data-focus="hand" data-en="Clock hand">시곗바늘</button>
+      <button id="duplicate" aria-pressed="false" data-en="Duplicate ID test">중복 ID 예시</button>
+    </div>
+    <p id="hint" aria-live="polite"></p>
+  </main>
+  <div id="fullTools"></div>
+</div>
+<script src="../../skills/layout-tuner/assets/layout-tuner.js"></script>
+<script src="workbench.js"></script>
+</body></html>

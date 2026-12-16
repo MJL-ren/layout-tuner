@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip">Download ZIP</a> ·
+  <a href="https://github.com/MJL-ren/layout-tuner/releases/latest">Latest release</a> ·
   <a href="docs/FEATURES.md">Controls</a> ·
   <a href="#save-a-layout-for-the-next-person-or-ai">Project saving</a> ·
   <a href="#add-it-to-your-app">App integration</a> ·
@@ -34,6 +35,8 @@ adjust the spacing and save the layout to the project.
 ```
 
 **Try it without Codex.** [Download the ZIP](https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip), extract it and open `index.html`. Both examples work offline without Node.js.
+
+**HUD Lab** · Open `demo/workbench/index.html` in the extracted folder. Move a card, switch from **Build** to **Research** and back, then Alt-click the star to select the decoration. Choose **Clock hand** to move just the hands of the clock.
 
 ## Examples
 
@@ -66,6 +69,12 @@ node skills/layout-tuner/scripts/serve.mjs --pages fox-forest,daybook
 ```
 
 Open [the local editor](http://127.0.0.1:4173/) while the server is running. Pick A or B and choose **Save to project**. The server creates `fox-forest.json` for the HUD and `daybook.json` for the planner inside [ui-layouts](ui-layouts/). Your next browser session at the same address opens the saved design. Stop the server with Ctrl+C.
+
+For **HUD Lab**, run [start-hud-lab.cmd](start-hud-lab.cmd) or the command below from the extracted repository. Open [HUD Lab](http://127.0.0.1:4174/demo/workbench/). Its layout goes to `ui-layouts/woodland-camp.json`.
+
+```sh
+node skills/layout-tuner/scripts/serve.mjs --web . --pages woodland-camp,fox-forest,daybook --port 4174
+```
 
 | Where you edit | Where the design goes |
 | --- | --- |
@@ -112,7 +121,7 @@ Layout Tuner works with HTML elements. Use the two files above on a development 
 
 **New screen.** Give repeated elements stable `data-lt` keys and readable `data-lt-name` labels. Keep icons and text in separate elements. Use flex or grid for groups that need spacing and visual reordering.
 
-**Existing screen.** Mount on a container that survives re-renders. Existing HTML IDs work. For a changing list, key each row by its persistent data ID. Start with `edit: false` to keep the app interactive until someone chooses **Edit**. See the [minimal example](tests/retrofit.html).
+**Existing screen.** Mount on a container that survives re-renders. Existing HTML IDs work. For a changing list, key each row by its persistent data ID. Start with `edit: false` to keep the app interactive until someone chooses **Edit**. See the [minimal example](tests/retrofit.html). The [HUD Lab](demo/workbench/index.html) shows floating panels around a zoomable scene, dynamic lists, live values and a canvas with individually editable parts. See [the integration example](skills/layout-tuner/references/existing-ui.md) for the setup.
 
 **Language.** Omit `locale` to use the saved preference or browser language. Pass `locale: 'en'` or `locale: 'ko'` to choose the initial language. Call `tuner.setLocale('ko')` to switch later. Changing the editor language leaves your app’s content and HTML language alone. Use `onLocaleChange` if your app also wants to switch languages.
 
@@ -132,9 +141,11 @@ Use [Quick start](#quick-start) or manually copy the entire [skills/layout-tuner
 
 ## Development
 
+The [latest release](https://github.com/MJL-ren/layout-tuner/releases/latest) includes a [skill ZIP](https://github.com/MJL-ren/layout-tuner/releases/latest/download/layout-tuner-skill.zip) and a [standalone demo](https://github.com/MJL-ren/layout-tuner/releases/latest/download/index.html). Check `LayoutTuner.version` in your app's browser console. See the [changelog](CHANGELOG.md) and [release steps](docs/RELEASING.md).
+
 Edit [demo/](demo/) and [the shared assets](skills/layout-tuner/assets/), then run `node tools/build.mjs` to regenerate the portable file. Run `node tools/build.mjs --check` to check it against the sources.
 
-For browser tests, make Playwright and Chromium available to Node.js. Run `node tests/browser.mjs`, `node tests/languages.mjs` and `node tests/project.mjs`. Tested with Node.js 24 and Playwright 1.62.1.
+For browser tests, make Playwright and Chromium available to Node.js. Run `node tests/browser.mjs`, `node tests/languages.mjs`, `node tests/project.mjs` and `node tests/workbench.mjs`. Tested with Node.js 24 and Playwright 1.62.1.
 
 Interaction references include [Moveable](https://github.com/daybrush/moveable), [interact.js](https://interactjs.io/docs/resizable/), [VisBug](https://github.com/GoogleChromeLabs/ProjectVisBug) and [Design Mode](https://github.com/SandeepBaskaran/design-mode). The editor has no third-party runtime dependencies.
 

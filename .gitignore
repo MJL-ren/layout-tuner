@@ -1,6 +1,8 @@
 node_modules/
 test-results/
+/dist/
 *.layout.json
 # Personal layouts created by the bundled demo
 /ui-layouts/fox-forest.json
 /ui-layouts/daybook.json
+/ui-layouts/woodland-camp.json

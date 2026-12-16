@@ -6,7 +6,7 @@
 
 | Goal | Action |
 | --- | --- |
-| Select a button, label or icon | Click the button. Ctrl-click or Cmd-click to pick an element inside it. Press Ctrl or Cmd + ↑ to select the parent. Use Layers for small or overlapping targets. |
+| Select a button, label or icon | Click the button. Ctrl-click or Cmd-click to pick an element inside it. Press Ctrl or Cmd + ↑ to select the parent. Search Layers by name or ID. Alt-click repeatedly to cycle through overlapping targets, including decorations that normally pass clicks through. |
 | Hide or reopen Layers | Click **×** in the Layers header. Reopen it with **☰** in the demo or the Layers icon in the floating toolbar. On narrow screens you can also dismiss the demo panel with Esc or a click on the shaded area. Both keep the current selection. |
 | Move a group with no empty space | Drag the blue size badge below the selection. X and Y are offsets from the original position. Arrow keys move 1px, or 10px with Shift. |
 | Align while dragging | Snap to the edges and centers of the parent and nearby siblings. Hold Alt to bypass snapping or toggle the snap icon above Layers. |
@@ -23,6 +23,10 @@
 | Use the app | Choose **Preview** to operate the page. Choose **Edit** to resume. In the demo, the four corners next to the zoom level fit the screen to the viewport. |
 | Share changes | Use **Export → Copy changes** for just the active variant. **Save JSON** stores both variants and the active side. Load that JSON on the same screen. |
 
+## Changing content
+
+Use `data-lt-live` on values the app updates. Layout and typography stay editable. Keys for redrawn cards should include the menu and item ID. In Layers, **Duplicate** shows ambiguous IDs whose edits are paused. **Auto** lists structural paths that can change after a redraw. **Absent** shows edits that will reappear with their items in the active variant.
+
 ## Layout behavior
 
 Changing a panel’s width can move its neighbors. X, Y and scale change its visual position or size without reflowing the surrounding layout. A parent that clips its children can hide part of a resized element. W and H use the layout size before the preview zoom and the element’s scale.
@@ -31,12 +35,16 @@ Use separate HTML elements for icons and labels you want to move independently. 
 
 ## Connect to an app
 
-The [quick start](../README.md#add-it-to-your-app) uses movable floating panels. The [demo integration](../demo/demo.js) docks them outside the preview. All configuration below is optional.
+The [quick start](../README.md#add-it-to-your-app) uses movable floating panels. The [demo integration](../demo/demo.js) docks them outside the preview. [HUD Lab](../demo/workbench/index.html) shows a scaled scene, re-created cards, live text and separately editable clock parts. See the [host code](../demo/workbench/workbench.js) or the [small integration example](../skills/layout-tuner/references/existing-ui.md). All configuration below is optional.
 
 | Option or method | Purpose |
 | --- | --- |
 | `id` | A stable page identifier for storage and file exchange. Use distinct IDs for different screens. |
 | `toolbar`, `layers`, `inspector` | HTML containers outside the preview for each part of the editor. Give docked side panels a height. |
+| `panels`, `tuner.setPanel(name, visible)` | Set initial floating visibility or toggle `layers` and `inspector`. On small screens choosing a layer brings back Properties. |
+| `workspace`, `onPanelsChange(layout)`, `tuner.panelLayout()` | Get toolbar and panel rectangles, visibility and floating insets in screen pixels. Apply `--lt-top`, `--lt-right`, `--lt-bottom` and `--lt-left` on the host around the preview. |
+| `toolsParent`, `fullscreenParent`, `focusOnEdit` | Place tools in unscaled containers. Optionally scroll the editor into view when entering edit mode. |
+| `tuner.cycleAt(x, y)`, `tuner.diagnostics()` | Cycle using client coordinates or inspect duplicate, automatic and absent keys. |
 | `onCloseLayers()` | For a custom `layers` container, supply this callback to show **×**. Hide the container in the callback and provide a separate way to reopen it. |
 | `edit`, `onMode(editing)` | Set the initial mode and react to changes. Suspend conflicting application gestures while editing. |
 | `locale`, `tuner.locale`, `tuner.setLocale(code)` | Choose an initial language, read the active language, or switch at runtime. Supported codes are `en` and `ko`. |

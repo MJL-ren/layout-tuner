@@ -2,8 +2,8 @@
 import {createServer} from 'node:http';
 import {createHash,randomUUID} from 'node:crypto';
 import {existsSync,lstatSync,mkdirSync,readFileSync,renameSync,rmSync,writeFileSync} from 'node:fs';
-import {readFile,realpath} from 'node:fs/promises';
-import {extname,join,relative,resolve,sep} from 'node:path';
+import {readFile,realpath,stat} from 'node:fs/promises';
+import {extname,isAbsolute,join,relative,resolve,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 
@@ -86,25 +86,36 @@ export function createLayoutHandler({pages,dir='ui-layouts'}){
 
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css',
   '.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp',
-  '.gif':'image/gif','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.json':'application/json'};
+  '.gif':'image/gif','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.json':'application/json'};
 
 export async function serve({pages,dir='ui-layouts',web,port=4173}){
   const handle=createLayoutHandler({pages,dir});
   // Without --web, only the self-contained index.html is public.
   const root=await realpath(web||'.');
+  const inside=(base,file)=>{
+    const rel=relative(base,file);
+    return !isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+sep);
+  };
+  const publicPath=file=>inside(root,file)&&!inside(resolve(dir),file)&&
+    !relative(root,file).split(sep).some(part=>part.startsWith('.'));
   const server=createServer(async(req,res)=>{
     const end=code=>{res.writeHead(code);res.end()};
     if(!local(req))return end(403);
     if(await handle(req,res))return;
     if(!['GET','HEAD'].includes(req.method))return end(405);
     try{
-      const path=decodeURIComponent(req.url.split('?')[0]);
-      const name=path==='/'?'index.html':path.slice(1);
-      if(!web&&name!=='index.html'||/[\\:\0]/.test(name)||name.split('/').some(x=>x.startsWith('.')))return end(404);
-      const type=types[extname(name).toLowerCase()];
-      if(!type)return end(404);
+      const raw=req.url.split('?')[0],path=decodeURIComponent(raw);
+      if(!path.startsWith('/')||path.includes('//')||/[\\:\0]/.test(path)||path.split('/').some(x=>x.startsWith('.')))return end(404);
+      const name=path.slice(1)+(path.endsWith('/')?'index.html':'');
+      if(!web&&name!=='index.html')return end(404);
       const file=await realpath(join(root,name));
-      if(!file.startsWith(root+sep)||file.startsWith(resolve(dir)+sep))return end(404);
+      if(!publicPath(file))return end(404);
+      if(web&&(await stat(file)).isDirectory()){
+        if(path.endsWith('/')||!publicPath(await realpath(join(file,'index.html'))))return end(404);
+        res.writeHead(307,{Location:raw+'/'+req.url.slice(raw.length)});return res.end();
+      }
+      const type=types[extname(file).toLowerCase()];
+      if(!type)return end(404);
       const body=await readFile(file);
       res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
       res.end(req.method==='HEAD'?undefined:body);
