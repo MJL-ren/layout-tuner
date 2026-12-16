@@ -2,15 +2,15 @@
 
 **English** · [한국어](README.ko.md)
 
-Adjust a web interface by dragging elements or typing exact values. Select a button, change the gap around it, then pick the label inside to adjust its font size or letter spacing. The same inspector works on a new game HUD and an existing app.
+Fine-tune an HTML interface by dragging elements or typing exact values. Adjust the gap between buttons, move an icon or change a label’s letter spacing. Save the result as JSON for your next session, a teammate or a coding agent.
 
-**[Open the demo file](index.html)** · [Controls and shortcuts](docs/FEATURES.md) · [Codex skill](skills/layout-tuner/SKILL.md)
+**[Download ZIP](https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip)** · [Single HTML file](index.html) · [Controls](docs/FEATURES.md) · [Codex skill](#optional-codex-workflow) · [MIT license](LICENSE)
 
 ![Layout Tuner with the action bar selected, pink spacing handles between buttons and size controls in the inspector](docs/editor-en.png)
 
 ## Try it in a browser
 
-Download [index.html](index.html) and open the file locally. On GitHub, use **Download raw file**. This one file contains the editor, two examples and their artwork. It runs offline without a server, package manager or account.
+Extract the ZIP and open `index.html` in a browser. For just the demo, open [index.html on GitHub](index.html) and choose **Download raw file**. This one file contains the editor, a game HUD, a planner and their artwork. It works offline without Node.js or Codex.
 
 1. In **Game HUD**, drag a pink handle between the bottom buttons. The entire row updates.
 2. Click **Bag**. Enter `160` for **W** and `64` for **H**, or drag the field labels horizontally.
@@ -83,7 +83,11 @@ The editor can move or resize an image, SVG or canvas as a whole. Editing object
 
 ## Optional Codex workflow
 
-Copy the entire [skills/layout-tuner](skills/layout-tuner) directory to `$HOME/.agents/skills/layout-tuner`. Then ask Codex to connect it to a screen.
+To install the skill, paste this request into Codex.
+
+> Use `$skill-installer` to install https://github.com/MJL-ren/layout-tuner/tree/main/skills/layout-tuner
+
+For a manual install, copy the entire [skills/layout-tuner](skills/layout-tuner) directory to `$HOME/.agents/skills/layout-tuner`. Then try these requests.
 
 > Use $layout-tuner on the settings page. Let me resize buttons and adjust order and spacing. Keep Preview interactive and connect Save to the project.
 
@@ -96,3 +100,7 @@ Edit [demo/](demo/) and [the shared assets](skills/layout-tuner/assets/), then r
 For browser tests, make Playwright and Chromium available to Node.js. Run `node tests/browser.mjs`, `node tests/languages.mjs` and `node tests/project.mjs`. Tested with Node.js 24 and Playwright 1.62.1.
 
 Interaction references include [Moveable](https://github.com/daybrush/moveable), [interact.js](https://interactjs.io/docs/resizable/), [VisBug](https://github.com/GoogleChromeLabs/ProjectVisBug) and [Design Mode](https://github.com/SandeepBaskaran/design-mode). The editor has no third-party runtime dependencies.
+
+## License
+
+[MIT](LICENSE) © 2026 MJL-ren. Keep the included copyright and permission notice when distributing the editor.

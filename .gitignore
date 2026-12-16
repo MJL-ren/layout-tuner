@@ -1,3 +1,6 @@
 node_modules/
 test-results/
 *.layout.json
+# Personal layouts created by the bundled demo
+/ui-layouts/fox-forest.json
+/ui-layouts/daybook.json

@@ -2,15 +2,15 @@
 
 [English](README.md) · **한국어**
 
-웹 화면에서 요소를 끌거나 숫자를 입력해 디자인을 조정하는 도구입니다. 버튼 사이 간격을 바꾼 다음, 버튼 안의 글자만 골라 크기와 자간을 조절할 수 있습니다. 새로 만드는 게임 HUD와 기존 앱에 같은 속성 패널을 사용합니다.
+HTML 화면에서 요소를 끌거나 숫자를 입력해 디자인을 조정하는 도구입니다. 버튼 사이 간격을 바꾸고, 아이콘만 옮기거나 글자의 자간을 조절할 수 있습니다. 결과를 JSON으로 저장해 다음 작업을 이어 가거나 동료와 담당 AI에게 전달하세요.
 
-**[예시 HTML](index.html)** · [조작법과 단축키](docs/FEATURES.ko.md) · [Codex 스킬](skills/layout-tuner/SKILL.md)
+**[전체 ZIP 받기](https://github.com/MJL-ren/layout-tuner/archive/refs/heads/main.zip)** · [단독 HTML](index.html) · [조작법과 단축키](docs/FEATURES.ko.md) · [Codex 스킬](#codex에서-사용하기) · [MIT 라이선스](LICENSE)
 
 ![하단 버튼 묶음을 선택한 Layout Tuner 화면. 버튼 사이에는 분홍색 간격 손잡이가 있고 오른쪽에는 크기 조절 항목이 있습니다.](docs/editor-ko.png)
 
 ## 브라우저에서 바로 사용하기
 
-[index.html](index.html)을 내려받아 브라우저로 여세요. GitHub에서는 파일 화면의 **Download raw file** 버튼으로 받습니다. 편집기와 두 예시, 그림이 모두 이 파일에 들어 있습니다. 서버나 패키지 설치, 계정 없이 오프라인으로 사용할 수 있습니다.
+ZIP 압축을 풀고 `index.html`을 브라우저로 여세요. 예시만 써 보려면 [GitHub의 index.html](index.html)에서 **Download raw file**을 누르세요. 편집기와 게임 HUD, 일정 앱, 그림이 모두 이 파일에 들어 있습니다. Node.js나 Codex를 설치하지 않아도 오프라인으로 쓸 수 있습니다.
 
 1. **게임 HUD**에서 하단 버튼 사이의 분홍색 손잡이를 끌어 보세요. 같은 줄의 버튼 간격이 함께 바뀝니다.
 2. **가방** 버튼을 클릭하고 **W**에 `160`, **H**에 `64`를 입력하세요. W나 H 글자를 좌우로 끌어도 됩니다.
@@ -83,7 +83,11 @@ Layout Tuner는 HTML 요소를 편집합니다. 위 두 파일을 개발용 화�
 
 ## Codex에서 사용하기
 
-[skills/layout-tuner](skills/layout-tuner) 폴더 전체를 `$HOME/.agents/skills/layout-tuner`로 복사한 뒤 다음과 같이 요청할 수 있습니다.
+Codex에 다음 문장을 붙여 넣으면 스킬을 설치할 수 있습니다.
+
+> `$skill-installer`로 https://github.com/MJL-ren/layout-tuner/tree/main/skills/layout-tuner 스킬을 설치해 줘.
+
+직접 설치하려면 [skills/layout-tuner](skills/layout-tuner) 폴더 전체를 `$HOME/.agents/skills/layout-tuner`로 복사하세요. 설치 후에는 이렇게 요청해 보세요.
 
 > 설정 페이지에 $layout-tuner를 붙여 줘. 버튼 크기와 순서, 간격을 직접 조절해서 프로젝트에 저장할 수 있게 해 줘. 미리보기에서는 원래 버튼도 누를 수 있어야 해.
 
@@ -96,3 +100,7 @@ Layout Tuner는 HTML 요소를 편집합니다. 위 두 파일을 개발용 화�
 브라우저 검사는 Node.js에서 Playwright와 Chromium을 사용할 수 있는 환경에서 `node tests/browser.mjs`, `node tests/languages.mjs`, `node tests/project.mjs`를 실행합니다. Node.js 24와 Playwright 1.62.1로 검증했습니다.
 
 조작 방식은 [Moveable](https://github.com/daybrush/moveable), [interact.js](https://interactjs.io/docs/resizable/), [VisBug](https://github.com/GoogleChromeLabs/ProjectVisBug), [Design Mode](https://github.com/SandeepBaskaran/design-mode)를 참고했습니다. 실행 시 외부 라이브러리에 의존하지 않습니다.
+
+## 라이선스
+
+[MIT](LICENSE) © 2026 MJL-ren. 편집기를 배포할 때는 포함된 저작권 및 허가 문구를 유지해 주세요.
