@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dynamic HTML fixture</title>
+<main style="margin:100px auto;width:min(450px,98%);display:flex;gap:20px;touch-action:pan-y"></main>
+<script>
+  const root=document.querySelector('main');
+  window.draw=list=>{
+    root.replaceChildren(...list.map(k=>{
+      const node=document.createElement('button');
+      node.style.cssText='width:90px;height:50px';node.dataset.resource=k;node.textContent=k;
+      return node;
+    }));
+  };
+  window.hits=0;
+  root.onclick=()=>window.hits++;
+  draw(['life','gold','roster']);
+</script>
+<script src="../skills/layout-tuner/assets/layout-tuner.js"></script>
+<script>
+  window.edit=LayoutTuner.mount(root,{id:'test',storage:false});
+</script>
+</html>

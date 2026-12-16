@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 840 780" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="glade" x1=".1" y1="1" x2=".7" y2="0"><stop stop-color="#63945c"/><stop offset=".48" stop-color="#afc765"/><stop offset="1" stop-color="#f4db75"/></linearGradient>
+ <linearGradient id="water" x2="1" y2="1"><stop stop-color="#7bd3bd"/><stop offset="1" stop-color="#388f99"/></linearGradient>
+ <radialGradient id="sun"><stop stop-color="#fffcbd" stop-opacity=".6"/><stop offset="1" stop-color="#f6cb60" stop-opacity="0"/></radialGradient>
+ <pattern id="grass" width="97" height="79" patternUnits="userSpaceOnUse"><path d="m15 27-6-8 6 3 2-8 3 8 7-5-6 10M68 64l-7-7 7 3 4-9 2 9 6-4-5 8" fill="#4a8b45" opacity=".38"/><path d="m91 15-3-8 4 5 4-6-2 10m-64 48-5-6 6 3 3-6-1 9" fill="#e5ef96"/><ellipse cx="49" cy="33" rx="8" ry="2.5" fill="#77994c" opacity=".32"/></pattern>
+ <pattern id="waves" width="70" height="54" patternUnits="userSpaceOnUse"><path d="M7 23q11-3 25 0m-10 4h18M49 45h14" stroke="#b6efcb" stroke-width="3" stroke-linecap="round" fill="none"/></pattern>
+ <path id="river" d="M-50 220C140 350 184 218 315 360S425 579 559 541Q680 501 696 650T930 736"/>
+ <path id="trail" d="M-10 720Q177 691 160 542C128 400 330 484 401 328S551 146 680 165Q780 198 843 113"/>
+ <g id="fir">
+  <ellipse cy="2" rx="34" ry="11" fill="#255642" opacity=".42"/>
+  <path d="M-6-38H7V0H-6Z" fill="#805236"/>
+  <path d="M0-115-23-69-14-72-33-42-23-43-42-13Q0 4 42-13L23-43 34-42 14-72 23-69Z" fill="#265d4b" stroke="#285943" stroke-width="3"/>
+  <path d="M0-115-23-69-14-72-32-42-21-45-38-17-8-24 2-19 4-41 18-39 4-77 13-72Z" fill="#438750"/>
+  <path d="M0-115-21-72-9-78 0-72 8-84 19-76Z" fill="#88b753"/>
+  <path d="m-11-65-18 21 20-7 10 4-3-12Z" fill="#66a455"/>
+ </g>
+ <g id="oak">
+  <ellipse cy="4" rx="36" ry="13" fill="#245b44" opacity=".36"/>
+  <path d="M-6-43H6L8 2H-8Z" fill="#845333"/>
+  <path d="M-20-15Q-47-8-43-37Q-52-53-34-69Q-34-85-15-84Q-1-105 21-84Q42-84 40-59Q56-41 39-26Q36-8 19-15Q-4-2-20-15" fill="#396e45" stroke="#426d3e" stroke-width="3"/>
+  <path d="M-40-38Q-54-58-31-71Q-30-89-9-84Q5-104 21-84Q40-82 35-61Q45-43 27-45Q23-26 8-35Q-12-20-22-37Z" fill="#83af43"/>
+  <path d="M-29-65Q-30-85-10-82Q9-105 21-76L34-67 14-69 11-60-5-66-15-56-16-68Z" fill="#c3d861"/>
+ </g>
+ <g id="bunch"><use xlink:href="#fir" x="-40" y="-41"/><use xlink:href="#oak" x="14" y="-33"/><use xlink:href="#fir" x="53" y="16"/><use xlink:href="#oak" x="-40" y="19"/><use xlink:href="#fir" transform="translate(2 50) scale(.84)"/></g>
+ <g id="rock"><ellipse rx="25" ry="8" fill="#486642" opacity=".56"/><path d="m-20-2 3-14 17-7 16 4 7 16-17 6Z" fill="#718479"/><path d="m-16-16 16-7 14 4-5 10-18 1Z" fill="#cad09e"/></g>
+ <g id="flower"><path d="M0 0q-1-16-8-24M0 0q0-10 12-16" stroke="#44813d" stroke-width="3"/><circle cx="-9" cy="-22" r="6" fill="#fff3a4"/><circle cx="10" cy="-16" r="5" fill="#f9a542"/><circle cx="-1" cy="-10" r="5" fill="#fffbe1"/></g>
+</defs>
+<rect width="840" height="780" fill="url(#glade)"/>
+<path d="M-34 483Q145 300 314 456T660 321Q719 242 860 232V790H0" fill="#91b055" opacity=".7"/>
+<rect width="840" height="780" fill="url(#grass)"/>
+<g fill="none" stroke-linecap="round">
+<use xlink:href="#river" stroke="#749a51" stroke-width="125"/>
+<use xlink:href="#river" stroke="#bbcb68" stroke-width="108"/>
+<use xlink:href="#river" stroke="#38745f" stroke-width="93"/>
+<use xlink:href="#river" stroke="url(#water)" stroke-width="84"/>
+<use xlink:href="#river" stroke="url(#waves)" stroke-width="75"/>
+<use xlink:href="#trail" stroke="#728845" stroke-width="62"/>
+<use xlink:href="#trail" stroke="#ecb66c" stroke-width="55"/>
+<use xlink:href="#trail" stroke="#ffdc85" stroke-width="44"/>
+<use xlink:href="#trail" stroke="#bb8546" stroke-width="5" stroke-dasharray="6 15"/>
+</g>
+<g transform="translate(322 373) rotate(-42)" stroke="#74472b">
+<rect x="-65" y="-37" width="130" height="74" fill="#c58947" stroke-width="4"/><path d="M-49-36v72M-33-36v72M-16-36v72M0-36v72M16-36v72M32-36v72M48-36v72"/>
+<path d="M-69-31H69M-69 31H69" stroke-width="10"/><path d="M-69-34H69M-69 28H69" stroke="#f7c368" stroke-width="4"/></g>
+<use xlink:href="#bunch" x="23" y="154"/><use xlink:href="#bunch" x="146" y="196"/><use xlink:href="#bunch" x="244" y="189"/><use xlink:href="#bunch" x="352" y="169"/>
+<use xlink:href="#bunch" x="30" y="423"/><use xlink:href="#fir" x="96" y="450"/><use xlink:href="#oak" x="23" y="530"/>
+<use xlink:href="#bunch" x="812" y="324"/><use xlink:href="#bunch" x="694" y="382"/><use xlink:href="#bunch" x="565" y="388"/><use xlink:href="#oak" x="491" y="411"/>
+<use xlink:href="#bunch" x="804" y="481"/><use xlink:href="#fir" x="744" y="529"/>
+<use xlink:href="#bunch" x="332" y="608"/><use xlink:href="#fir" x="244" y="601"/><use xlink:href="#bunch" x="437" y="700"/><use xlink:href="#bunch" x="577" y="701"/>
+<use xlink:href="#bunch" x="161" y="784"/><use xlink:href="#bunch" x="31" y="747"/><use xlink:href="#bunch" x="744" y="796"/>
+<use xlink:href="#flower" x="204" y="382"/><use xlink:href="#flower" x="128" y="396"/><use xlink:href="#flower" x="468" y="253"/>
+<use xlink:href="#flower" x="635" y="458"/><use xlink:href="#flower" x="522" y="491"/><use xlink:href="#flower" x="680" y="463"/><use xlink:href="#flower" x="772" y="603"/>
+<use xlink:href="#rock" x="180" y="357"/><use xlink:href="#rock" x="409" y="215"/><use xlink:href="#rock" x="570" y="452"/><use xlink:href="#rock" x="209" y="498"/><use xlink:href="#rock" x="743" y="569"/><use xlink:href="#rock" x="87" y="577"/>
+<ellipse cx="484" cy="100" rx="455" ry="378" fill="url(#sun)"/>
+</svg>
