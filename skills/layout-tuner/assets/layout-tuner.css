@@ -43,6 +43,8 @@ strong{font-size:14px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-ov
 .variants,.seg{display:flex;padding:3px;gap:2px;border-radius:7px;background:var(--soft)}
 .variants button,.seg button{padding:4px 9px;height:23px;font-size:12px;font-weight:600;flex:1;color:#657088;border-radius:5px}
 .fixed .sideHead{touch-action:none;cursor:move}
+.sideHead [data-act=closeLayers]{width:34px;height:34px;color:var(--sub)}
+.sideHead [data-act=closeLayers] svg{width:18px;height:18px}
 .variants button[aria-pressed=true],.seg button[aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 4px #1f33461c}
 #tree{padding:9px 7px;overflow:auto;min-height:0;flex:1;scrollbar-width:thin}
 .node{height:32px;display:flex;align-items:center;justify-content:stretch;gap:1px;padding-right:3px;padding-left:min(calc(var(--d)*13px),48px);border-radius:6px;color:#38465a;font-size:12.5px}

@@ -39,6 +39,7 @@ try {
     assert.deepEqual(leftover,[]);
   }
   assert.equal(await q('html').getAttribute('lang'),'en');
+  assert.equal(await q('[data-act=closeLayers]').getAttribute('aria-label'),'Close layers');
   await english();
   await q(bag).click({modifiers:['Control']});
   assert.equal(await field('text').inputValue(),'Bag');

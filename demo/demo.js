@@ -85,8 +85,33 @@ function zoomBy(n){auto=false;zoom=Math.max(.15,Math.min(2.5,zoom+n));fit()}
 $('#plus').onclick=()=>zoomBy(.1);$('#minus').onclick=()=>zoomBy(-.1);
 $('#fit').onclick=$('#fitIcon').onclick=()=>{auto=true;fit()};
 new ResizeObserver(fit).observe(viewport);
-$('#drawer').onclick=()=>$('#layers').classList.toggle('visible');
-$('#layers').addEventListener('click',e=>{if(e.composedPath().some(n=>n.dataset?.act==='choose'))$('#layers').classList.remove('visible')});
+const compact=matchMedia('(max-width:980px)');
+const layers=$('#layers'),drawer=$('#drawer'),shade=$('#layerShade');
+function showLayers(open,focus=true){
+  const overlay=compact.matches&&open;
+  layers.hidden=!open;
+  shade.hidden=!overlay;
+  drawer.hidden=open&&!compact.matches;
+  drawer.setAttribute('aria-expanded',String(open));
+  $('.desk').inert=overlay;
+  $('#inspector').inert=overlay;
+  if(focus)(open?layers:drawer).focus({preventScroll:true});
+}
+showLayers(!compact.matches,false);
+compact.addEventListener('change',()=>showLayers(!compact.matches,false));
+drawer.onclick=()=>showLayers(true);
+shade.onclick=()=>showLayers(false);
+$('.top').addEventListener('click',()=>{
+  if(!shade.hidden)showLayers(false,false);
+},true);
+layers.addEventListener('click',e=>{
+  if(compact.matches&&e.composedPath().some(n=>n.dataset?.act==='choose'))showLayers(false);
+});
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!shade.hidden&&!$('#guide').open){
+    e.preventDefault();showLayers(false);
+  }
+},true);
 $('#help').onclick=()=>$('#guide').showModal();
 function hud() {
   for(const el of screen.querySelectorAll('[data-icon]')){
@@ -181,7 +206,8 @@ function openScene(next){
   const refresh=game?hud():planner(),copy=bindDemoCopy(screen);
   fit();
   editor=LayoutTuner.mount(screen,{
-    id:game?'fox-forest':'daybook',toolbar:$('#toolbar'),inspector:$('#inspector'),layers:$('#layers'),
+    id:game?'fox-forest':'daybook',toolbar:$('#toolbar'),inspector:$('#inspector'),layers,
+    onCloseLayers:()=>showLayers(false),
     selected:game?'actions':'addTask',expandDepth:2,locale,
     onLocaleChange(language){
       locale=language;

@@ -29,7 +29,7 @@ Keep the EN / 한국어 switch available. Omit `locale` to follow the user's las
 
 **Existing screen** — Mount on a persistent ancestor of the live preview. Preserve the app's renderer, focus, clicks and normal layout. Prefer existing stable HTML IDs, add data keys to changing or repeated items at their rendering source, and keep fallback structural paths for static markup. Use `data-lt-skip` to exclude tools or reference panes and `data-lt-group` for composite controls. Keep controls clickable outside edit mode. Use `onMode(editing)` to suspend conflicting app gestures. The editor manages touch-action on its root. A canvas or image can be tuned as one box. Connect the renderer separately for its internal objects.
 
-Show the user how to pick a button normally, Ctrl/Cmd-click its inner text or icon, and select the parent for gap controls. The default floating panels can be dragged by the header or hidden from the toolbar.
+Show the user how to pick a button normally, Ctrl/Cmd-click its inner text or icon, and select the parent for gap controls. The default floating panels can be dragged by the header or hidden from the toolbar. For a collapsible custom `layers` panel, pass `onCloseLayers` to hide it and put the reopen button outside the panel.
 
 ## Keep the user's edits
 

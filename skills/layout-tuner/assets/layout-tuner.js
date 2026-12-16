@@ -115,7 +115,8 @@
         ['A','B'].map(k=>button(k,t('Variant ','시안 ')+k,null,k)).join('')+'</div>'+
         button('clone',t('Copy to the other variant','현재 시안을 반대쪽에 복제'),'copy');
       q('.sideHead',tree).innerHTML='<strong>'+t('Layers','레이어')+'</strong>'+
-        button('snap',t('Snap to edges and centers · Hold Alt to bypass','가장자리와 중심에 맞추기 · Alt로 잠시 해제'),'snap');
+        button('snap',t('Snap to edges and centers · Hold Alt to bypass','가장자리와 중심에 맞추기 · Alt로 잠시 해제'),'snap')+
+        (!options.layers||options.onCloseLayers?button('closeLayers',t('Close layers','레이어 닫기'),'close'):'');
       q('#badge',glass).title=t('Move selection','선택한 묶음 이동');
       q('.toast',glass).hidden=true;
     }
@@ -777,6 +778,14 @@
       if(cmd==='lang-ko'||cmd==='lang-en'){setLocale(cmd.slice(5));return}
       if(cmd==='original'){compare=!compare;render();return}
       if(cmd==='mode'){mode(!editing);return}
+      if(cmd==='closeLayers'){
+        if(options.layers)options.onCloseLayers();
+        else{
+          shown.layers=false;positionDocks();
+          act('layers',bar).focus({preventScroll:true});
+        }
+        return;
+      }
       if(docks[cmd]){
         shown[cmd]=!shown[cmd];positionDocks();return;
       }

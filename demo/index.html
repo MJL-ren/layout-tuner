@@ -13,10 +13,11 @@
   <div id="toolbar"></div>
 </header>
 <main class="workspace">
-  <div id="layers"></div>
+  <div id="layerShade" aria-hidden="true" hidden></div>
+  <div id="layers" tabindex="-1"></div>
   <section class="desk">
     <div class="tools">
-      <button id="drawer" aria-label="레이어 열기">☰</button>
+      <button id="drawer" aria-label="레이어 열기" aria-controls="layers" aria-expanded="false">☰</button>
       <strong id="screenName">여우의 숲</strong>
       <small id="sourceKind">새 화면</small>
       <div class="zoom"><button id="minus" aria-label="축소">−</button><button id="fit" title="화면에 맞추기">100%</button><button id="plus" aria-label="확대">+</button>

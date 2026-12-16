@@ -129,12 +129,44 @@ try {
   near((await box('.hero')).width,410*appScale);
   await q('[data-scene=app]').click();await wait();near((await box('#addTask')).width,202*appScale);
   console.log('OK  Linked map size, editable and live controls, retrofit app, per-page drafts');
-  for(const width of [1920,1280,768,390]){
+  const layers=q('#layers'),drawer=q('#drawer'),shade=q('#layerShade');
+  const selected=()=>q('.title strong').innerText();
+  const beforeSelection=await selected();
+  const beforeWidth=(await box('#viewport')).width;
+  await click('closeLayers');
+  assert.ok(await layers.isHidden());
+  assert.ok((await box('#viewport')).width>beforeWidth);
+  await drawer.click();await wait();
+  near((await box('#viewport')).width,beforeWidth);
+  assert.ok(await shade.isHidden());
+  for(const width of [1920,1280,980,768,390,350]){
     await p.setViewportSize({width,height:width>1000?850:844});await wait();
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     const stage=await box('#surface');assert.ok(stage.x>=0&&stage.x+stage.width<=width);
+    if(width>980)continue;
+    assert.ok(await layers.isHidden());
+    await drawer.click();
+    assert.equal(await drawer.getAttribute('aria-expanded'),'true');
+    assert.equal(await b('closeLayers').getAttribute('aria-label'),'레이어 닫기');
+    await click('closeLayers');
+    assert.ok(await layers.isHidden());
+    assert.ok(await drawer.evaluate(n=>n===document.activeElement));
+    await drawer.click();await p.keyboard.press('Escape');
+    assert.ok(await layers.isHidden());
+    await drawer.click();await p.mouse.click(width-25,180);
+    assert.equal(await drawer.getAttribute('aria-expanded'),'false');
+    assert.equal(await selected(),beforeSelection);
   }
-  console.log('OK  Viewport fit at 1920/1280/768/390');
+  await drawer.click();await click('files');
+  assert.ok(await layers.isHidden());
+  assert.ok(await b('save').isVisible());
+  await p.keyboard.press('Escape');
+  await drawer.click();await q('.node [data-act=choose]').click();
+  assert.ok(await layers.isHidden());
+  assert.notEqual(await selected(),beforeSelection);
+  await p.setViewportSize({width:1280,height:850});await wait();
+  assert.ok(await layers.isVisible());assert.ok(await shade.isHidden());
+  console.log('OK  Layer close/reopen, Escape, outside click, selection and resize from 350 to 1920px');
   await p.setViewportSize({width:1440,height:900});
   await p.goto(pathToFileURL(join(root,'tests/retrofit.html')).href);
   await wait();
@@ -146,6 +178,8 @@ try {
   assert.equal(await css(gold,'translate'),'17px');
   assert.equal(await css('[data-resource=roster]','translate'),'none');
   await p.setViewportSize({width:390,height:844});await wait();
+  assert.equal(await b('layers').getAttribute('aria-pressed'),'false');
+  await click('layers');await click('closeLayers');
   assert.equal(await b('layers').getAttribute('aria-pressed'),'false');
   assert.equal(await css('main','touch-action'),'none');
   await click('mode');await q(gold).click();assert.equal(await p.evaluate(()=>window.hits),1);

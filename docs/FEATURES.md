@@ -7,6 +7,7 @@
 | Goal | Action |
 | --- | --- |
 | Select a button, label or icon | Click the button. Ctrl-click or Cmd-click to pick an element inside it. Press Ctrl or Cmd + ↑ to select the parent. Use Layers for small or overlapping targets. |
+| Hide or reopen Layers | Click **×** in the Layers header. Reopen it with **☰** in the demo or the Layers icon in the floating toolbar. On narrow screens you can also dismiss the demo panel with Esc or a click on the shaded area. Both keep the current selection. |
 | Move a group with no empty space | Drag the blue size badge below the selection. X and Y are offsets from the original position. Arrow keys move 1px, or 10px with Shift. |
 | Align while dragging | Snap to the edges and centers of the parent and nearby siblings. Hold Alt to bypass snapping or toggle the snap icon above Layers. |
 | Resize a box | Drag one of the eight handles. Small targets show just the corners. Enter W and H for the border box in layout pixels. Lock the aspect ratio or hold Shift during the drag to preserve proportions. |
@@ -36,6 +37,7 @@ The [quick start](../README.md#add-it-to-your-app) uses movable floating panels.
 | --- | --- |
 | `id` | A stable page identifier for storage and file exchange. Use distinct IDs for different screens. |
 | `toolbar`, `layers`, `inspector` | HTML containers outside the preview for each part of the editor. Give docked side panels a height. |
+| `onCloseLayers()` | For a custom `layers` container, supply this callback to show **×**. Hide the container in the callback and provide a separate way to reopen it. |
 | `edit`, `onMode(editing)` | Set the initial mode and react to changes. Suspend conflicting application gestures while editing. |
 | `locale`, `tuner.locale`, `tuner.setLocale(code)` | Choose an initial language, read the active language, or switch at runtime. Supported codes are `en` and `ko`. |
 | `onLocaleChange(code)` | Runs at mount and on language changes. Use it to localize the host page when desired. Keep element IDs independent of translations. |

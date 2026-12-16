@@ -20,7 +20,7 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .top nav button{font-size:13px;font-weight:650;color:#66718a;height:29px;padding:0 17px;border-radius:7px}
 .top nav button[aria-pressed=true]{background:white;color:#333fbc;box-shadow:0 1px 5px #2539661c}
 #toolbar,.zoom,#help{margin-left:auto}
-.workspace{flex:1;min-height:0;display:grid;grid-template-columns:clamp(200px,16vw,262px) minmax(0,1fr) clamp(284px,21vw,344px)}
+.workspace{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:clamp(200px,16vw,262px) minmax(0,1fr) clamp(284px,21vw,344px)}
 .workspace>div,.desk{min-width:0;min-height:0}
 #layers{border-right:1px solid var(--line)}
 #inspector{border-left:1px solid var(--line)}
@@ -29,7 +29,9 @@ body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .tools{height:54px;border-bottom:1px solid #e6e9f0}
 .tools strong{color:#252f45;font-size:14px}
 .tools small{font-size:11px;padding:3px 8px;color:#536080;background:#e9edf5;border-radius:5px;font-weight:600}
-#drawer{display:none}
+#drawer{width:32px;height:32px;border-radius:6px;font-size:18px}
+#drawer:hover{background:#e9edff;color:var(--blue)}
+#layerShade{position:absolute;inset:0;background:#18223d30;z-index:2147483639}
 .zoom{border:1px solid var(--line);border-radius:7px;background:#fff;overflow:hidden}
 .zoom button{font-size:18px;width:29px;height:28px}
 .zoom #fit{width:52px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -139,8 +141,13 @@ kbd{font:600 11px/1.4 "Segoe UI",sans-serif;background:white;border:1px solid #d
 .progress div{height:9px;border-radius:10px;background:#e6ece7;flex:1}
 .progress i{background:#46987a;border-radius:10px;height:100%;display:block}
 @media(max-width:1150px){.workspace{grid-template-columns:190px minmax(0,1fr) 277px}.top{gap:18px;padding:0 13px}.tools,.desk>footer{padding-inline:12px}}
-@media(max-width:980px){.workspace{grid-template-columns:minmax(0,1fr) 280px}#layers{position:fixed;left:0;top:62px;width:240px;bottom:0;z-index:31;display:none;box-shadow:0 16px 30px #122c4e30}#layers.visible{display:block}#drawer{display:block}.top{gap:12px}.brand{font-size:16px}}
-@media(max-width:700px){.top{padding:4px 9px;height:auto;min-height:53px;flex-wrap:wrap;gap:4px 10px}.brand{font-size:0;gap:0}.top nav button{padding:0 8px;font-size:12px}.top nav{gap:1px;padding:2px}.workspace{display:flex;flex-direction:column}.desk{flex:1;min-height:0}#inspector{flex:0 0 43%;border-top:1px solid var(--line)}#layers{top:54px;bottom:0}.tools{height:42px;gap:8px}.desk>footer{height:32px;font-size:11px}.tools small{display:none}#mat{padding:13px}.zoom button{height:26px}#help span{display:none}.workspace.preview #inspector{display:none}}
+@media(min-width:981px){.workspace:has(>#layers[hidden]){grid-template-columns:minmax(0,1fr) clamp(284px,21vw,344px)}}
+@media(max-width:980px){
+  .workspace{grid-template-columns:minmax(0,1fr) 280px}
+  #layers{position:absolute;inset:0 auto 0 0;width:min(240px,85%);z-index:2147483640;box-shadow:0 16px 30px #122c4e30}
+  .top{gap:12px}.brand{font-size:16px}
+}
+@media(max-width:700px){.top{padding:4px 9px;height:auto;min-height:53px;flex-wrap:wrap;gap:4px 10px}.brand{font-size:0;gap:0}.top nav button{padding:0 8px;font-size:12px}.top nav{gap:1px;padding:2px}.workspace{display:flex;flex-direction:column}.desk{flex:1;min-height:0}#inspector{flex:0 0 43%;border-top:1px solid var(--line)}.tools{height:42px;gap:8px}.desk>footer{height:32px;font-size:11px}.tools small{display:none}#mat{padding:13px}.zoom button{height:26px}#help span{display:none}.workspace.preview #inspector{display:none}}
 @media(max-width:375px){.brand{display:none}.top{gap:3px}}
 @media(max-width:500px){
   .top{padding:6px 8px;gap:4px;min-height:52px}
@@ -151,7 +158,6 @@ kbd{font:600 11px/1.4 "Segoe UI",sans-serif;background:white;border:1px solid #d
 @media(max-width:352px){
   .top{justify-content:center;row-gap:2px}
   #toolbar{margin-inline:auto}
-  #layers{top:86px}
 }
 </style>
 <script type="text/plain" id="layout-tuner-css">:host{--ink:#1c2535;--sub:#647189;--line:#e2e6ee;--soft:#f2f4f8;--blue:#4557ec;--sky:#edf0ff;--focus:#4964ff;display:block;color-scheme:light;color:var(--ink);font:13px/1.5 Pretendard,"Segoe UI","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.025em;text-align:left}
@@ -199,6 +205,8 @@ strong{font-size:14px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-ov
 .variants,.seg{display:flex;padding:3px;gap:2px;border-radius:7px;background:var(--soft)}
 .variants button,.seg button{padding:4px 9px;height:23px;font-size:12px;font-weight:600;flex:1;color:#657088;border-radius:5px}
 .fixed .sideHead{touch-action:none;cursor:move}
+.sideHead [data-act=closeLayers]{width:34px;height:34px;color:var(--sub)}
+.sideHead [data-act=closeLayers] svg{width:18px;height:18px}
 .variants button[aria-pressed=true],.seg button[aria-pressed=true]{color:var(--blue);background:white;box-shadow:0 1px 4px #1f33461c}
 #tree{padding:9px 7px;overflow:auto;min-height:0;flex:1;scrollbar-width:thin}
 .node{height:32px;display:flex;align-items:center;justify-content:stretch;gap:1px;padding-right:3px;padding-left:min(calc(var(--d)*13px),48px);border-radius:6px;color:#38465a;font-size:12.5px}
@@ -294,10 +302,11 @@ p{margin:0;color:var(--sub);font-size:12.5px;line-height:1.7;word-break:keep-all
   <div id="toolbar"></div>
 </header>
 <main class="workspace">
-  <div id="layers"></div>
+  <div id="layerShade" aria-hidden="true" hidden></div>
+  <div id="layers" tabindex="-1"></div>
   <section class="desk">
     <div class="tools">
-      <button id="drawer" aria-label="레이어 열기">☰</button>
+      <button id="drawer" aria-label="레이어 열기" aria-controls="layers" aria-expanded="false">☰</button>
       <strong id="screenName">여우의 숲</strong>
       <small id="sourceKind">새 화면</small>
       <div class="zoom"><button id="minus" aria-label="축소">−</button><button id="fit" title="화면에 맞추기">100%</button><button id="plus" aria-label="확대">+</button>
@@ -492,7 +501,8 @@ p{margin:0;color:var(--sub);font-size:12.5px;line-height:1.7;word-break:keep-all
         ['A','B'].map(k=>button(k,t('Variant ','시안 ')+k,null,k)).join('')+'</div>'+
         button('clone',t('Copy to the other variant','현재 시안을 반대쪽에 복제'),'copy');
       q('.sideHead',tree).innerHTML='<strong>'+t('Layers','레이어')+'</strong>'+
-        button('snap',t('Snap to edges and centers · Hold Alt to bypass','가장자리와 중심에 맞추기 · Alt로 잠시 해제'),'snap');
+        button('snap',t('Snap to edges and centers · Hold Alt to bypass','가장자리와 중심에 맞추기 · Alt로 잠시 해제'),'snap')+
+        (!options.layers||options.onCloseLayers?button('closeLayers',t('Close layers','레이어 닫기'),'close'):'');
       q('#badge',glass).title=t('Move selection','선택한 묶음 이동');
       q('.toast',glass).hidden=true;
     }
@@ -1154,6 +1164,14 @@ p{margin:0;color:var(--sub);font-size:12.5px;line-height:1.7;word-break:keep-all
       if(cmd==='lang-ko'||cmd==='lang-en'){setLocale(cmd.slice(5));return}
       if(cmd==='original'){compare=!compare;render();return}
       if(cmd==='mode'){mode(!editing);return}
+      if(cmd==='closeLayers'){
+        if(options.layers)options.onCloseLayers();
+        else{
+          shown.layers=false;positionDocks();
+          act('layers',bar).focus({preventScroll:true});
+        }
+        return;
+      }
       if(docks[cmd]){
         shown[cmd]=!shown[cmd];positionDocks();return;
       }
@@ -1354,8 +1372,33 @@ function zoomBy(n){auto=false;zoom=Math.max(.15,Math.min(2.5,zoom+n));fit()}
 $('#plus').onclick=()=>zoomBy(.1);$('#minus').onclick=()=>zoomBy(-.1);
 $('#fit').onclick=$('#fitIcon').onclick=()=>{auto=true;fit()};
 new ResizeObserver(fit).observe(viewport);
-$('#drawer').onclick=()=>$('#layers').classList.toggle('visible');
-$('#layers').addEventListener('click',e=>{if(e.composedPath().some(n=>n.dataset?.act==='choose'))$('#layers').classList.remove('visible')});
+const compact=matchMedia('(max-width:980px)');
+const layers=$('#layers'),drawer=$('#drawer'),shade=$('#layerShade');
+function showLayers(open,focus=true){
+  const overlay=compact.matches&&open;
+  layers.hidden=!open;
+  shade.hidden=!overlay;
+  drawer.hidden=open&&!compact.matches;
+  drawer.setAttribute('aria-expanded',String(open));
+  $('.desk').inert=overlay;
+  $('#inspector').inert=overlay;
+  if(focus)(open?layers:drawer).focus({preventScroll:true});
+}
+showLayers(!compact.matches,false);
+compact.addEventListener('change',()=>showLayers(!compact.matches,false));
+drawer.onclick=()=>showLayers(true);
+shade.onclick=()=>showLayers(false);
+$('.top').addEventListener('click',()=>{
+  if(!shade.hidden)showLayers(false,false);
+},true);
+layers.addEventListener('click',e=>{
+  if(compact.matches&&e.composedPath().some(n=>n.dataset?.act==='choose'))showLayers(false);
+});
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!shade.hidden&&!$('#guide').open){
+    e.preventDefault();showLayers(false);
+  }
+},true);
 $('#help').onclick=()=>$('#guide').showModal();
 function hud() {
   for(const el of screen.querySelectorAll('[data-icon]')){
@@ -1450,7 +1493,8 @@ function openScene(next){
   const refresh=game?hud():planner(),copy=bindDemoCopy(screen);
   fit();
   editor=LayoutTuner.mount(screen,{
-    id:game?'fox-forest':'daybook',toolbar:$('#toolbar'),inspector:$('#inspector'),layers:$('#layers'),
+    id:game?'fox-forest':'daybook',toolbar:$('#toolbar'),inspector:$('#inspector'),layers,
+    onCloseLayers:()=>showLayers(false),
     selected:game?'actions':'addTask',expandDepth:2,locale,
     onLocaleChange(language){
       locale=language;
